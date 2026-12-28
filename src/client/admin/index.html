@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wiki admin</title>
+    <link rel="stylesheet" href="/styles/base.css" />
+    <link rel="stylesheet" href="/styles/tree.css" />
+    <link rel="stylesheet" href="/styles/admin.css" />
+    <script type="module" src="/admin/main.ts"></script>
+  </head>
+  <body>
+    <div class="admin-shell">
+      <header class="wiki-top-header">
+        <div class="wiki-top-inner">
+          <span id="home-link"></span>
+          <div class="admin-top-title">
+            <p class="admin-kicker">Fantasy Wiki</p>
+            <h1 id="admin-title"></h1>
+          </div>
+          <nav id="admin-nav" class="wiki-top-nav" aria-label="Admin sections"></nav>
+        </div>
+      </header>
+
+      <div id="create-buttons" class="admin-tree-actions"></div>
+
+      <main class="admin-layout">
+        <aside class="admin-tree-panel">
+          <div id="tree" class="tree">Loading tree…</div>
+        </aside>
+
+        <section class="admin-form-panel">
+          <form id="entry-form" class="admin-form">
+            <div class="admin-form-head">
+              <h2 id="form-title"></h2>
+              <p id="form-status" class="admin-status" role="status" hidden></p>
+            </div>
+
+            <label>
+              Level
+              <select id="level"></select>
+            </label>
+
+            <div id="parent-fields" class="admin-parent-fields"></div>
+
+            <label>
+              name
+              <input type="text" id="name" maxlength="80" required />
+            </label>
+
+            <div>
+              <label>
+                key
+                <input type="text" id="key" maxlength="80" readonly required />
+              </label>
+              <label id="rename-key-wrap" class="admin-check">
+                <input type="checkbox" id="rename-key" />
+                Update the key to match the name (changes the page URL)
+              </label>
+            </div>
+
+            <fieldset id="info" class="admin-info">
+              <legend>info</legend>
+              <div id="info-rows"></div>
+              <button type="button" id="add-info">Add info row</button>
+            </fieldset>
+
+            <label>
+              article
+              <textarea id="article" rows="10" placeholder="Article text"></textarea>
+            </label>
+
+            <div class="admin-image">
+              <label>
+                image
+                <input type="file" id="image" accept="image/png,image/jpeg,image/webp,image/gif" />
+              </label>
+              <div class="admin-image-preview" id="image-preview"></div>
+              <label class="admin-check">
+                <input type="checkbox" id="remove-image" />
+                Remove current image
+              </label>
+            </div>
+
+            <div class="admin-form-actions">
+              <button type="submit" class="admin-save">Save</button>
+              <button type="button" class="admin-delete" id="delete" hidden>Delete</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

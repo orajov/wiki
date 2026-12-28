@@ -1,0 +1,223 @@
+import { SECTIONS, SECTION_LIST } from "../../shared/sections.ts";
+import { slugify } from "../../shared/slug.ts";
+import { findEntry, keyPath } from "../../shared/tree.ts";
+import type { TreeNode } from "../../shared/types.ts";
+import { deleteEntry, fetchEntry, fetchTree, saveEntry } from "../lib/api.ts";
+import { byId, errorMessage } from "../lib/dom.ts";
+import { homeLinkHtml } from "../lib/home-link.ts";
+import { html, setHtml } from "../lib/html.ts";
+import { selectInTree, treeHtml } from "../lib/tree-view.ts";
+import { addInfoRow, readInfoRows, showInfoRows } from "./info-rows.ts";
+import { ParentFields } from "./parent-fields.ts";
+
+const currentPath = window.location.pathname.replace(/\/$/, "");
+const section = SECTION_LIST.find((item) => item.adminPath === currentPath) ?? SECTIONS.being;
+
+const treeEl = byId("tree", HTMLElement);
+const form = byId("entry-form", HTMLFormElement);
+const formTitle = byId("form-title", HTMLElement);
+const statusEl = byId("form-status", HTMLElement);
+const levelEl = byId("level", HTMLSelectElement);
+const nameEl = byId("name", HTMLInputElement);
+const keyEl = byId("key", HTMLInputElement);
+const renameKeyWrap = byId("rename-key-wrap", HTMLElement);
+const renameKeyEl = byId("rename-key", HTMLInputElement);
+const infoEl = byId("info", HTMLFieldSetElement);
+const infoRowsEl = byId("info-rows", HTMLElement);
+const articleEl = byId("article", HTMLTextAreaElement);
+const imageEl = byId("image", HTMLInputElement);
+const previewEl = byId("image-preview", HTMLElement);
+const removeImageEl = byId("remove-image", HTMLInputElement);
+const deleteBtn = byId("delete", HTMLButtonElement);
+const parentFields = new ParentFields(byId("parent-fields", HTMLElement), section);
+
+let tree: TreeNode[] = [];
+/** Key of the entry being edited, or null while creating a new one. */
+let editedKey: string | null = null;
+let savedImage: string | null = null;
+let latestOpen = 0;
+
+function setStatus(message: string, type: "ok" | "error" = "ok"): void {
+  statusEl.hidden = message === "";
+  statusEl.textContent = message;
+  statusEl.className = `admin-status is-${type}`;
+}
+
+function reportError(error: unknown): void {
+  setStatus(errorMessage(error), "error");
+}
+
+function levelDepth(): number {
+  return section.levels.findIndex((level) => level.id === levelEl.value);
+}
+
+function syncKey(): void {
+  keyEl.value = editedKey !== null && !renameKeyEl.checked ? editedKey : slugify(nameEl.value);
+}
+
+function showPreview(url: string | null): void {
+  setHtml(previewEl, url ? html`<img src="${url}" alt="Image preview" />` : html`No image`);
+}
+
+/** Puts the form into its initial state for creating or editing. */
+function resetForm(key: string | null, level: string): void {
+  form.reset();
+  editedKey = key;
+  levelEl.value = level;
+  levelEl.disabled = key !== null;
+  renameKeyWrap.hidden = key === null;
+  deleteBtn.hidden = key === null;
+  savedImage = null;
+  showPreview(null);
+  showInfoRows(infoRowsEl, []);
+  setStatus("");
+}
+
+function startNew(level: string): void {
+  // Offer the entry that was open as the parent of the new one.
+  const opened = editedKey === null ? null : findEntry(tree, editedKey);
+  latestOpen++;
+  resetForm(null, level);
+  parentFields.show(tree, levelDepth(), opened ? keyPath(opened) : undefined);
+  formTitle.textContent = `New ${level}`;
+  selectInTree(treeEl, null);
+  window.history.replaceState(null, "", window.location.pathname);
+}
+
+async function openEntry(key: string): Promise<void> {
+  const current = ++latestOpen;
+  const detail = await fetchEntry(section.id, key);
+  if (current !== latestOpen) {
+    return;
+  }
+  const entry = findEntry(tree, key);
+  resetForm(detail.key, detail.level);
+  parentFields.show(tree, levelDepth(), entry ? keyPath(entry) : []);
+  nameEl.value = detail.name;
+  syncKey();
+  articleEl.value = detail.article;
+  showInfoRows(infoRowsEl, detail.info);
+  savedImage = detail.image;
+  showPreview(savedImage);
+  formTitle.textContent = detail.name;
+  selectInTree(treeEl, key);
+}
+
+async function reloadTree(): Promise<void> {
+  tree = await fetchTree(section.id);
+  setHtml(treeEl, treeHtml(tree, section, (key) => `#${key}`));
+}
+
+async function openFromHash(): Promise<void> {
+  const key = window.location.hash.slice(1);
+  if (key) {
+    await openEntry(key);
+  }
+}
+
+async function save(): Promise<void> {
+  const body = new FormData();
+  body.set("level", levelEl.value);
+  body.set("parentKey", parentFields.parentKey);
+  body.set("key", keyEl.value);
+  body.set("name", nameEl.value);
+  body.set("article", articleEl.value);
+  body.set("info", JSON.stringify(readInfoRows(infoRowsEl)));
+  body.set("removeImage", removeImageEl.checked ? "1" : "0");
+  const file = imageEl.files?.[0];
+  if (file) {
+    body.set("image", file);
+  }
+
+  const saved = await saveEntry(section.id, editedKey, body);
+  window.history.replaceState(null, "", `#${saved.key}`);
+  await reloadTree();
+  await openEntry(saved.key);
+  setStatus("Saved.");
+}
+
+async function remove(): Promise<void> {
+  if (editedKey === null || !window.confirm(`Delete ${editedKey}?`)) {
+    return;
+  }
+  await deleteEntry(section.id, editedKey);
+  await reloadTree();
+  startNew(levelEl.value);
+  setStatus("Deleted.");
+}
+
+/** Runs a change with the buttons locked, so a double click cannot send it twice. */
+async function runLocked(action: () => Promise<void>): Promise<void> {
+  const buttons = form.querySelectorAll<HTMLButtonElement>(".admin-form-actions button");
+  for (const button of buttons) button.disabled = true;
+  try {
+    await action();
+  } catch (error) {
+    reportError(error);
+  } finally {
+    for (const button of buttons) button.disabled = false;
+  }
+}
+
+function renderShell(): void {
+  document.title = section.adminTitle;
+  byId("admin-title", HTMLElement).textContent = section.adminTitle;
+  setHtml(byId("home-link", HTMLElement), homeLinkHtml("/", "Back to wiki"));
+  setHtml(
+    byId("admin-nav", HTMLElement),
+    html`${SECTION_LIST.map(
+      (item) =>
+        html`<a href="${item.adminPath}" class="top-nav-link ${item === section && "is-active"}">${item.title}</a>`,
+    )}`,
+  );
+  setHtml(
+    byId("create-buttons", HTMLElement),
+    html`${section.createButtons.map(
+      (level) => html`<button type="button" class="top-nav-link" data-level="${level}">New ${level}</button>`,
+    )}`,
+  );
+  setHtml(levelEl, html`${section.levels.map((level) => html`<option>${level.id}</option>`)}`);
+  infoEl.hidden = !section.hasInfo;
+}
+
+function bindEvents(): void {
+  for (const button of document.querySelectorAll<HTMLElement>("[data-level]")) {
+    button.addEventListener("click", () => startNew(button.dataset.level ?? ""));
+  }
+  levelEl.addEventListener("change", () => {
+    parentFields.show(tree, levelDepth());
+    formTitle.textContent = `New ${levelEl.value}`;
+  });
+  nameEl.addEventListener("input", syncKey);
+  renameKeyEl.addEventListener("change", syncKey);
+  byId("add-info", HTMLButtonElement).addEventListener("click", () => addInfoRow(infoRowsEl));
+  imageEl.addEventListener("change", () => {
+    const file = imageEl.files?.[0];
+    showPreview(file ? URL.createObjectURL(file) : savedImage);
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void runLocked(save);
+  });
+  deleteBtn.addEventListener("click", () => void runLocked(remove));
+  window.addEventListener("hashchange", () => void openFromHash().catch(reportError));
+}
+
+async function init(): Promise<void> {
+  renderShell();
+  bindEvents();
+  try {
+    await reloadTree();
+  } catch (error) {
+    treeEl.textContent = errorMessage(error);
+    return;
+  }
+  const requestedKey = window.location.hash.slice(1);
+  startNew(section.createButtons[0] ?? "");
+  if (requestedKey) {
+    window.history.replaceState(null, "", `#${requestedKey}`);
+    await openEntry(requestedKey).catch(reportError);
+  }
+}
+
+void init();

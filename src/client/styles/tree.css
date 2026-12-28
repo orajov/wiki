@@ -1,0 +1,80 @@
+/* Collapsible tree shared by the wiki and the admin. */
+.tree,
+.tree-branch[open] > .tree-children {
+  display: grid;
+  gap: 1px;
+}
+
+.tree-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 3px 6px;
+  border-radius: 2px;
+  color: var(--text-main);
+  font-size: 14px;
+  line-height: 1.2;
+  list-style: none;
+}
+
+.tree-item::-webkit-details-marker {
+  display: none;
+}
+
+.tree-item:hover {
+  background: rgba(47, 71, 97, 0.28);
+}
+
+.tree-item.is-active {
+  color: var(--link-active);
+  font-weight: 700;
+  background: rgba(207, 182, 126, 0.12);
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+
+.tree-label {
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tree-toggle {
+  position: relative;
+  flex: 0 0 12px;
+  height: 12px;
+}
+
+summary .tree-toggle {
+  cursor: pointer;
+}
+
+summary .tree-toggle::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  border-style: solid;
+  border-width: 4px 0 4px 6px;
+  border-color: transparent transparent transparent var(--gold);
+  transform-origin: 40% 50%;
+}
+
+.tree-branch[open] > summary .tree-toggle::before {
+  transform: rotate(90deg);
+}
+
+.tree-item--root .tree-label {
+  font-family: Palatino, "Palatino Linotype", Georgia, serif;
+  letter-spacing: 0.03em;
+}
+
+.tree-item--deepest:not(.is-active) .tree-label {
+  color: var(--text-soft);
+}
+
+.tree-children {
+  margin: 1px 0 3px 8px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line-soft);
+}
