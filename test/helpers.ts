@@ -57,6 +57,7 @@ export async function createWiki(t: TestContext): Promise<Wiki> {
   };
   await wiki.write("data/world/location.json", `${JSON.stringify(LOCATIONS, null, 4)}\n`);
   await wiki.write("data/world/being.json", `${JSON.stringify(BEINGS, null, 2)}\n`);
+  await wiki.write("data/world/history.json", "[]\n");
   return wiki;
 }
 

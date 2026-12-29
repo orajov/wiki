@@ -2,10 +2,11 @@
 
 Wiki pro fantasy svět **Luxona**. Obsah leží přímo v repozitáři: struktura v JSON, články v `.txt` a obrázky v PNG nebo WebP. Upravuje se v lokální administraci. Celá aplikace je v TypeScriptu.
 
-Zapojené jsou dvě sekce:
+Zapojené jsou tři sekce:
 
 - **Locations**: svět, kontinenty, regiony a zóny
 - **Beings**: kategorie bytostí, rasy a podrasy
+- **History**: časová osa a historická období (ages)
 
 ## Spuštění
 
@@ -19,6 +20,7 @@ npm run dev
 - wiki: [http://127.0.0.1:8080](http://127.0.0.1:8080)
 - administrace bytostí: [http://127.0.0.1:8080/admin](http://127.0.0.1:8080/admin)
 - administrace lokací: [http://127.0.0.1:8080/admin/locations](http://127.0.0.1:8080/admin/locations)
+- administrace historie: [http://127.0.0.1:8080/admin/history](http://127.0.0.1:8080/admin/history)
 
 Jiný port nastavíš proměnnou `PORT`, například `PORT=3000 npm run dev`.
 
@@ -55,7 +57,7 @@ src/
     ├── lib/                # API klient, HTML šablony, strom
     └── styles/
 test/                       # testy serveru a sdíleného kódu
-data/world/                 # location.json, being.json
+data/world/                 # location.json, being.json, history.json
 text/world/                 # články
 img/world/                  # obrázky
 ```
@@ -80,22 +82,28 @@ Pro novou sekci:
 | `/#explore` | Menu Explore: Lore / Beings / Locations |
 | `/#edit` | Odkazy do administrace |
 | `/#lore` | Lore zatím není připravené |
+| `/#history` | Časová osa historie (přehled období) |
+| `/#history/age-of-ancients` | Historické období s klíčem `age-of-ancients` |
 | `/#location/gamaj` | Lokace s klíčem `gamaj` |
 | `/#being` | Strom bytostí bez článku |
 | `/#being/high-elf` | Bytost s klíčem `high-elf` |
 | `/admin#high-elf` | Úprava bytosti |
 | `/admin/locations#gamaj` | Úprava lokace |
+| `/admin/history#timeline` | Úprava historie |
 
 Neznámý klíč lokace otevře první svět. Neznámý klíč bytosti ukáže `Unknown being.`
 
 ## Data
 
-Strom lokací je v `data/world/location.json`, strom bytostí v `data/world/being.json`:
+Strom lokací je v `data/world/location.json`, strom bytostí v `data/world/being.json`, strom historie v `data/world/history.json`:
 
 ```
 world → continent[] → region[] → zone[]
 category → race[] → subraces[]
+timeline → period[]
 ```
+
+Názvy období historie se mění v `history.json` (pole `name`); klíče a URL zůstanou, dokud je nepřejmenuješ v administraci.
 
 Každý uzel má `name` (zobrazený název) a `key` (identifikátor v URL a v cestách). Klíč musí být v rámci sekce unikátní. Bytosti mohou mít navíc `info`, tedy řádky infoboxu:
 

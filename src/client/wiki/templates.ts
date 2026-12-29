@@ -124,12 +124,30 @@ const treeRows: Record<SectionId, (entry: TreeEntry) => SafeHtml[]> = {
     }
     return rows;
   },
+  history: ({ ancestors }) => {
+    const parent = ancestors.at(-1);
+    return [
+      infoRow(
+        "Timeline",
+        parent
+          ? html`<a href="${entryHref("history", parent.key)}">${parent.name}</a>`
+          : html`<span class="located-static">History</span>`,
+      ),
+    ];
+  },
 };
 
-/** Locations list what they contain; beings list the other members of their group. */
+/** Locations list what they contain; beings and history periods list siblings; history overview lists periods. */
 function footerFor(section: SectionConfig, { node, ancestors, siblings }: TreeEntry): { title: string; items: TreeNode[] } {
   if (section.id === "location") {
     return { title: section.levels[ancestors.length]?.childrenLabel ?? "", items: node.children };
+  }
+  if (section.id === "history") {
+    const parent = ancestors.at(-1);
+    if (parent) {
+      return { title: section.levels[0]?.childrenLabel ?? parent.name, items: siblings };
+    }
+    return { title: section.levels[0]?.childrenLabel ?? "", items: node.children };
   }
   const parent = ancestors.at(-1);
   return parent ? { title: parent.name, items: siblings } : { title: node.name, items: node.children };

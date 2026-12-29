@@ -1,4 +1,4 @@
-export type SectionId = "location" | "being";
+export type SectionId = "location" | "being" | "history";
 
 export interface LevelConfig {
   id: string;
@@ -51,6 +51,19 @@ export const SECTIONS: Record<SectionId, SectionConfig> = {
     ],
     createButtons: ["continent", "region", "zone"],
     hasInfo: false,
+    opensFirstEntry: true,
+  },
+  history: {
+    id: "history",
+    title: "History",
+    adminTitle: "History admin",
+    adminPath: "/admin/history",
+    levels: [
+      { id: "timeline", childField: "period", childrenLabel: "Periods" },
+      { id: "period", childField: null, childrenLabel: "" },
+    ],
+    createButtons: ["period"],
+    hasInfo: true,
     opensFirstEntry: true,
   },
 };

@@ -23,7 +23,9 @@ test("pages and API answer on their URLs", async (t) => {
   assert.equal(await (await send("/")).text(), "page:wiki");
   assert.equal(await (await send("/admin")).text(), "page:admin");
   assert.equal(await (await send("/admin/locations")).text(), "page:admin");
+  assert.equal(await (await send("/admin/history")).text(), "page:admin");
   assert.equal((await send("/api/being")).status, 200);
+  assert.equal((await send("/api/history")).status, 200);
   assert.equal((await send("/api/being/missing")).status, 404);
   assert.equal((await send("/api/unknown")).status, 404);
 });
