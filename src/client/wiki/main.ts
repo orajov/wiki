@@ -6,7 +6,15 @@ import { byId, errorMessage } from "../lib/dom.ts";
 import { setHtml, type SafeHtml } from "../lib/html.ts";
 import { selectInTree } from "../lib/tree-view.ts";
 import { parseRoute, type Route } from "./router.ts";
-import { editPage, emptySectionPage, entryPage, explorePage, homePage, lorePage, messagePage } from "./templates.ts";
+import {
+  editPage,
+  emptySectionPage,
+  entryPage,
+  explorePage,
+  groupPage,
+  homePage,
+  messagePage,
+} from "./templates.ts";
 
 interface View {
   content: SafeHtml;
@@ -50,8 +58,8 @@ async function viewFor(route: Route): Promise<View> {
       return { content: explorePage(), selectedKey: null };
     case "edit":
       return { content: editPage(), selectedKey: null };
-    case "lore":
-      return { content: lorePage(), selectedKey: null };
+    case "group":
+      return { content: groupPage(route.branch, route.group), selectedKey: null };
     case "entry":
       return entryView(route.section, route.key);
   }

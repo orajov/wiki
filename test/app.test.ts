@@ -30,54 +30,29 @@ test("pages and API answer on their URLs", async (t) => {
   assert.equal((await send("/api/unknown")).status, 404);
 });
 
-test("history ages and events can be created like other sections", async (t) => {
-  const { send, wiki } = await setup(t);
-  await wiki.write(
-    "data/world/history.json",
-    `${JSON.stringify([{ name: "Age A", key: "age-a" }], null, 2)}\n`,
-  );
+test("history starts empty and accepts entries like other sections", async (t) => {
+  const { send } = await setup(t);
+  const empty = (await (await send("/api/history")).json()) as unknown[];
+  assert.deepEqual(empty, []);
 
   const created = await send("/api/history", {
     method: "POST",
     headers: { origin: BASE },
     body: (() => {
       const body = new FormData();
-      body.set("level", "event");
-      body.set("parentKey", "age-a");
-      body.set("key", "first-event");
-      body.set("name", "First event");
-      body.set("article", "It happened.");
-      body.set("info", JSON.stringify([{ label: "Year", value: "TODO" }]));
+      body.set("level", "entry");
+      body.set("parentKey", "");
+      body.set("key", "sample");
+      body.set("name", "Sample");
+      body.set("article", "Text.");
+      body.set("info", "[]");
       return body;
     })(),
   });
   assert.equal(created.status, 201);
   const detail = (await created.json()) as { level: string; key: string };
-  assert.equal(detail.level, "event");
-  assert.equal(detail.key, "first-event");
-
-  const moved = await send("/api/history", {
-    method: "POST",
-    headers: { origin: BASE },
-    body: (() => {
-      const body = new FormData();
-      body.set("level", "age");
-      body.set("parentKey", "");
-      body.set("key", "age-b");
-      body.set("name", "Age B");
-      body.set("article", "");
-      body.set("info", "[]");
-      return body;
-    })(),
-  });
-  assert.equal(moved.status, 201);
-
-  const tree = (await (await send("/api/history")).json()) as Array<{ key: string; children: Array<{ key: string }> }>;
-  assert.deepEqual(
-    tree.find((node) => node.key === "age-a")?.children.map((node) => node.key),
-    ["first-event"],
-  );
-  assert.ok(tree.some((node) => node.key === "age-b"));
+  assert.equal(detail.level, "entry");
+  assert.equal(detail.key, "sample");
 });
 
 test("a form with an image creates an entry", async (t) => {

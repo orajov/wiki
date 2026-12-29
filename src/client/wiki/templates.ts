@@ -1,10 +1,10 @@
-import { SECTION_LIST, type SectionConfig, type SectionId } from "../../shared/sections.ts";
+import { sectionsInGroup, type SectionConfig, type SectionId } from "../../shared/sections.ts";
 import type { TreeEntry } from "../../shared/tree.ts";
 import type { EntryDetail, TreeNode } from "../../shared/types.ts";
 import { homeLinkHtml } from "../lib/home-link.ts";
 import { html, type SafeHtml } from "../lib/html.ts";
 import { treeHtml } from "../lib/tree-view.ts";
-import { entryHref } from "./router.ts";
+import { entryHref, type MenuBranch, type MenuGroupPage } from "./router.ts";
 
 interface MenuItem {
   label: string;
@@ -37,29 +37,26 @@ export function homePage(): SafeHtml {
 
 export function explorePage(): SafeHtml {
   return menuPage("Explore", [
-    { label: "Lore", href: "#lore" },
-    ...SECTION_LIST.map((section) => ({ label: section.title, href: `#${section.id}` })),
+    { label: "Lore", href: "#explore/lore" },
+    { label: "World", href: "#explore/world" },
   ]);
 }
 
 export function editPage(): SafeHtml {
-  return menuPage(
-    "Edit",
-    SECTION_LIST.map((section) => ({ label: section.title, href: section.adminPath })),
-  );
+  return menuPage("Edit", [
+    { label: "Lore", href: "#edit/lore" },
+    { label: "World", href: "#edit/world" },
+  ]);
 }
 
-export function lorePage(): SafeHtml {
-  return html`
-    <div class="menu-planet-home">${homeLink}</div>
-    <main class="page-wrap lore-placeholder">
-      <section class="article">
-        <h1>Lore</h1>
-        <div class="divider"></div>
-        <p class="intro">Lore is not ready yet.</p>
-      </section>
-    </main>
-  `;
+export function groupPage(branch: MenuBranch, group: MenuGroupPage): SafeHtml {
+  const sections = sectionsInGroup(group);
+  const items =
+    branch === "explore"
+      ? sections.map((section) => ({ label: section.title, href: `#${section.id}` }))
+      : sections.map((section) => ({ label: section.title, href: section.adminPath }));
+  const title = group === "lore" ? "Lore" : "World";
+  return menuPage(title, items);
 }
 
 export function messagePage(message: string): SafeHtml {
@@ -124,17 +121,7 @@ const treeRows: Record<SectionId, (entry: TreeEntry) => SafeHtml[]> = {
     }
     return rows;
   },
-  history: ({ node, ancestors }) => {
-    const link = (target: TreeNode, className = ""): SafeHtml =>
-      html`<a class="${className}" href="${entryHref("history", target.key)}">${target.name}</a>`;
-    const age = ancestors[0] ?? node;
-    const rows = [infoRow("Age", link(age))];
-    if (ancestors.length === 0 && node.children.length > 0) {
-      const events = node.children.map((event) => link(event, "subrace-stack-link"));
-      rows.push(infoRow("Events", html`<div class="subrace-stack">${events}</div>`));
-    }
-    return rows;
-  },
+  history: () => [],
 };
 
 /** Locations list what they contain; beings and history list the other members of their group. */
@@ -192,3 +179,4 @@ export function entryPage(section: SectionConfig, tree: TreeNode[], entry: TreeE
     </div>`,
   );
 }
+

@@ -2,11 +2,11 @@
 
 Wiki pro fantasy svět **Luxona**. Obsah leží přímo v repozitáři: struktura v JSON, články v `.txt` a obrázky v PNG nebo WebP. Upravuje se v lokální administraci. Celá aplikace je v TypeScriptu.
 
-Zapojené jsou tři sekce:
+Menu:
 
-- **Locations**: svět, kontinenty, regiony a zóny
-- **Beings**: kategorie bytostí, rasy a podrasy
-- **History**: věky (Age) a pod nimi události (Event), plus přehled Timeline
+- **Explore / Edit** → **Lore / World**
+- **World**: Beings, Locations
+- **Lore**: History (zatím prázdné)
 
 ## Spuštění
 
@@ -79,19 +79,19 @@ Pro novou sekci:
 | URL | Co se zobrazí |
 | --- | --- |
 | `/` | Hlavní menu |
-| `/#explore` | Menu Explore: Lore / Beings / Locations / History |
-| `/#edit` | Odkazy do administrace |
-| `/#lore` | Lore zatím není připravené |
-| `/#history` | Strom historie bez článku |
-| `/#history/age-of-ancients` | Věk s klíčem `age-of-ancients` |
-| `/#history/war-of-the-titans` | Událost s klíčem `war-of-the-titans` |
+| `/#explore` | Menu Explore: Lore / World |
+| `/#edit` | Menu Edit: Lore / World |
+| `/#explore/world` | Beings / Locations |
+| `/#explore/lore` | History |
+| `/#edit/world` | Administrace Beings / Locations |
+| `/#edit/lore` | Administrace History |
+| `/#history` | Strom historie (zatím prázdný) |
 | `/#location/gamaj` | Lokace s klíčem `gamaj` |
 | `/#being` | Strom bytostí bez článku |
 | `/#being/high-elf` | Bytost s klíčem `high-elf` |
 | `/admin#high-elf` | Úprava bytosti |
 | `/admin/locations#gamaj` | Úprava lokace |
-| `/admin/history#age-of-ancients` | Úprava věku |
-| `/admin/history#war-of-the-titans` | Úprava události |
+| `/admin/history` | Administrace historie |
 
 Neznámý klíč lokace otevře první svět. Neznámý klíč bytosti ukáže `Unknown being.`
 
@@ -102,10 +102,10 @@ Strom lokací je v `data/world/location.json`, strom bytostí v `data/world/bein
 ```
 world → continent[] → region[] → zone[]
 category → race[] → subraces[]
-age → event[]
+history: []  (zatím bez položek)
 ```
 
-Názvy věků a událostí historie se mění v `history.json` (pole `name`); klíče a URL zůstanou, dokud je nepřejmenuješ v administraci. Pořadí v souboru je pořadí ve stromu. Událost jde v adminu přesunout pod jiný věk výběrem rodiče.
+Historie je zatím prázdná; položky se přidávají v administraci stejně jako u ostatních sekcí.
 
 Každý uzel má `name` (zobrazený název) a `key` (identifikátor v URL a v cestách). Klíč musí být v rámci sekce unikátní. Bytosti mohou mít navíc `info`, tedy řádky infoboxu:
 

@@ -1,4 +1,4 @@
-import { SECTIONS, SECTION_LIST } from "../../shared/sections.ts";
+import { SECTIONS, SECTION_LIST, sectionsInGroup } from "../../shared/sections.ts";
 import { slugify } from "../../shared/slug.ts";
 import { findEntry, keyPath } from "../../shared/tree.ts";
 import type { TreeNode } from "../../shared/types.ts";
@@ -165,7 +165,7 @@ function renderShell(): void {
   setHtml(byId("home-link", HTMLElement), homeLinkHtml("/", "Back to wiki"));
   setHtml(
     byId("admin-nav", HTMLElement),
-    html`${SECTION_LIST.map(
+    html`${sectionsInGroup(section.menuGroup).map(
       (item) =>
         html`<a href="${item.adminPath}" class="top-nav-link ${item === section && "is-active"}">${item.title}</a>`,
     )}`,
