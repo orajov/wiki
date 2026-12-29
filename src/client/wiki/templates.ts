@@ -125,32 +125,22 @@ const treeRows: Record<SectionId, (entry: TreeEntry) => SafeHtml[]> = {
     return rows;
   },
   history: ({ node, ancestors }) => {
-    const age = ancestors[0];
-    if (age) {
-      return [infoRow("Age", html`<a href="${entryHref("history", age.key)}">${age.name}</a>`)];
+    const link = (target: TreeNode, className = ""): SafeHtml =>
+      html`<a class="${className}" href="${entryHref("history", target.key)}">${target.name}</a>`;
+    const age = ancestors[0] ?? node;
+    const rows = [infoRow("Age", link(age))];
+    if (ancestors.length === 0 && node.children.length > 0) {
+      const events = node.children.map((event) => link(event, "subrace-stack-link"));
+      rows.push(infoRow("Events", html`<div class="subrace-stack">${events}</div>`));
     }
-    return [
-      infoRow(
-        "Level",
-        html`<span class="located-static">${node.key === "timeline" ? "Overview" : "Age"}</span>`,
-      ),
-    ];
+    return rows;
   },
 };
 
-/** Locations list what they contain; beings list group members; history ages list events. */
+/** Locations list what they contain; beings and history list the other members of their group. */
 function footerFor(section: SectionConfig, { node, ancestors, siblings }: TreeEntry): { title: string; items: TreeNode[] } {
   if (section.id === "location") {
     return { title: section.levels[ancestors.length]?.childrenLabel ?? "", items: node.children };
-  }
-  if (section.id === "history") {
-    if (ancestors.length > 0) {
-      return { title: "Events", items: siblings };
-    }
-    if (node.children.length > 0) {
-      return { title: "Events", items: node.children };
-    }
-    return { title: "History", items: siblings };
   }
   const parent = ancestors.at(-1);
   return parent ? { title: parent.name, items: siblings } : { title: node.name, items: node.children };

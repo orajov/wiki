@@ -30,11 +30,11 @@ test("pages and API answer on their URLs", async (t) => {
   assert.equal((await send("/api/unknown")).status, 404);
 });
 
-test("history ages and events can be created and reordered", async (t) => {
+test("history ages and events can be created like other sections", async (t) => {
   const { send, wiki } = await setup(t);
   await wiki.write(
     "data/world/history.json",
-    `${JSON.stringify([{ name: "Age A", key: "age-a" }, { name: "Age B", key: "age-b" }], null, 2)}\n`,
+    `${JSON.stringify([{ name: "Age A", key: "age-a" }], null, 2)}\n`,
   );
 
   const created = await send("/api/history", {
@@ -56,34 +56,28 @@ test("history ages and events can be created and reordered", async (t) => {
   assert.equal(detail.level, "event");
   assert.equal(detail.key, "first-event");
 
-  const second = await send("/api/history", {
+  const moved = await send("/api/history", {
     method: "POST",
     headers: { origin: BASE },
     body: (() => {
       const body = new FormData();
-      body.set("level", "event");
-      body.set("parentKey", "age-a");
-      body.set("key", "second-event");
-      body.set("name", "Second event");
+      body.set("level", "age");
+      body.set("parentKey", "");
+      body.set("key", "age-b");
+      body.set("name", "Age B");
       body.set("article", "");
       body.set("info", "[]");
       return body;
     })(),
   });
-  assert.equal(second.status, 201);
-
-  const reordered = await send("/api/history/second-event/reorder", {
-    method: "POST",
-    headers: { origin: BASE, "content-type": "application/json" },
-    body: JSON.stringify({ direction: "up" }),
-  });
-  assert.equal(reordered.status, 200);
+  assert.equal(moved.status, 201);
 
   const tree = (await (await send("/api/history")).json()) as Array<{ key: string; children: Array<{ key: string }> }>;
   assert.deepEqual(
     tree.find((node) => node.key === "age-a")?.children.map((node) => node.key),
-    ["second-event", "first-event"],
+    ["first-event"],
   );
+  assert.ok(tree.some((node) => node.key === "age-b"));
 });
 
 test("a form with an image creates an entry", async (t) => {

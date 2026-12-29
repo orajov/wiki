@@ -64,7 +64,7 @@ export const SECTIONS: Record<SectionId, SectionConfig> = {
     ],
     createButtons: ["age", "event"],
     hasInfo: true,
-    opensFirstEntry: true,
+    opensFirstEntry: false,
   },
 };
 

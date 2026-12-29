@@ -91,25 +91,6 @@ export class TreeStore {
     });
   }
 
-  /** Moves an entry one step among its siblings. Content paths stay the same. */
-  reorder(key: string, direction: "up" | "down"): Promise<EntryDetail> {
-    return this.#exclusive(async () => {
-      const file = await this.#load();
-      const entry = this.#require(file.tree, key);
-      const index = entry.siblings.indexOf(entry.node);
-      const swap = direction === "up" ? index - 1 : index + 1;
-      if (swap < 0 || swap >= entry.siblings.length) {
-        throw new AppError(422, "Cannot move further in that direction.");
-      }
-      entry.siblings.splice(index, 1);
-      entry.siblings.splice(swap, 0, entry.node);
-      await this.#transaction(async (tx) => {
-        await tx.replace(this.#jsonPath, serializeTreeFile(file, this.#section));
-      });
-      return this.detail(key);
-    });
-  }
-
   async #save(originalKey: string | null, input: EntryInput): Promise<EntryDetail> {
     const file = await this.#load();
     const existing = originalKey === null ? null : this.#require(file.tree, originalKey);
