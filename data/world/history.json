@@ -17,6 +17,52 @@
         "label": "Order",
         "value": "1"
       }
+    ],
+    "event": [
+      {
+        "name": "Creation of the beast-folk races",
+        "key": "creation-of-the-beast-folk-races",
+        "info": [
+          {
+            "label": "Year",
+            "value": "TODO"
+          },
+          {
+            "label": "Place",
+            "value": "TODO"
+          },
+          {
+            "label": "Participants",
+            "value": "Ancients / titans; humans; elves; animals"
+          },
+          {
+            "label": "Outcome",
+            "value": "Beast-folk races created"
+          }
+        ]
+      },
+      {
+        "name": "War of the Titans",
+        "key": "war-of-the-titans",
+        "info": [
+          {
+            "label": "Year",
+            "value": "TODO"
+          },
+          {
+            "label": "Place",
+            "value": "Continent in the south-east (later sunken)"
+          },
+          {
+            "label": "Participants",
+            "value": "Titans / Ancients"
+          },
+          {
+            "label": "Outcome",
+            "value": "Continent shattered and largely sunk; ends the Age of Ancients"
+          }
+        ]
+      }
     ]
   },
   {
@@ -26,6 +72,52 @@
       {
         "label": "Order",
         "value": "2"
+      }
+    ],
+    "event": [
+      {
+        "name": "Destruction of Deathlands",
+        "key": "destruction-of-deathlands",
+        "info": [
+          {
+            "label": "Year",
+            "value": "TODO (exact age within Age of Elves unconfirmed)"
+          },
+          {
+            "label": "Place",
+            "value": "Southern continent → Deathlands"
+          },
+          {
+            "label": "Participants",
+            "value": "Elves (became Dark Elves)"
+          },
+          {
+            "label": "Outcome",
+            "value": "Dead continent Deathlands created; Dark Elves arise"
+          }
+        ]
+      },
+      {
+        "name": "The war obsession",
+        "key": "the-war-obsession",
+        "info": [
+          {
+            "label": "Year",
+            "value": "TODO"
+          },
+          {
+            "label": "Place",
+            "value": "TODO"
+          },
+          {
+            "label": "Participants",
+            "value": "Part of the elves"
+          },
+          {
+            "label": "Outcome",
+            "value": "Ends the Age of Elves; leads into the Age of Orcs"
+          }
+        ]
       }
     ]
   },
@@ -41,6 +133,118 @@
         "label": "Alternative name",
         "value": "Age of Schism (under consideration)"
       }
+    ],
+    "event": [
+      {
+        "name": "Transformation of elves into orcs",
+        "key": "transformation-of-elves-into-orcs",
+        "info": [
+          {
+            "label": "Year",
+            "value": "TODO"
+          },
+          {
+            "label": "Place",
+            "value": "TODO"
+          },
+          {
+            "label": "Participants",
+            "value": "War-obsessed elves → orcs"
+          },
+          {
+            "label": "Outcome",
+            "value": "Orcs emerge as a race"
+          }
+        ]
+      },
+      {
+        "name": "Orc wars against the elves",
+        "key": "orc-wars-against-the-elves",
+        "info": [
+          {
+            "label": "Year",
+            "value": "TODO"
+          },
+          {
+            "label": "Place",
+            "value": "TODO"
+          },
+          {
+            "label": "Participants",
+            "value": "Orcs; elves"
+          },
+          {
+            "label": "Outcome",
+            "value": "TODO"
+          }
+        ]
+      },
+      {
+        "name": "Orc wars against humans",
+        "key": "orc-wars-against-humans",
+        "info": [
+          {
+            "label": "Year",
+            "value": "TODO"
+          },
+          {
+            "label": "Place",
+            "value": "TODO"
+          },
+          {
+            "label": "Participants",
+            "value": "Orcs; humans"
+          },
+          {
+            "label": "Outcome",
+            "value": "TODO"
+          }
+        ]
+      },
+      {
+        "name": "Orc expansion across the world",
+        "key": "orc-expansion-across-the-world",
+        "info": [
+          {
+            "label": "Year",
+            "value": "TODO"
+          },
+          {
+            "label": "Place",
+            "value": "Across Luxona"
+          },
+          {
+            "label": "Participants",
+            "value": "Orcs"
+          },
+          {
+            "label": "Outcome",
+            "value": "Orc expansion across the world"
+          }
+        ]
+      },
+      {
+        "name": "End of the Age of Orcs",
+        "key": "end-of-the-age-of-orcs",
+        "info": [
+          {
+            "label": "Year",
+            "value": "TODO"
+          },
+          {
+            "label": "Place",
+            "value": "TODO"
+          },
+          {
+            "label": "Participants",
+            "value": "TODO"
+          },
+          {
+            "label": "Outcome",
+            "value": "TODO — what ends this age is undecided"
+          }
+        ]
+      }
     ]
   },
   {
@@ -55,6 +259,74 @@
         "label": "Also called",
         "value": "Age of the Zar"
       }
+    ],
+    "event": [
+      {
+        "name": "Rise of the human empire under emperor Axaaros",
+        "key": "rise-of-the-human-empire",
+        "info": [
+          {
+            "label": "Year",
+            "value": "TODO"
+          },
+          {
+            "label": "Place",
+            "value": "TODO"
+          },
+          {
+            "label": "Participants",
+            "value": "Emperor Axaaros; human empire; mages"
+          },
+          {
+            "label": "Outcome",
+            "value": "Human empire established; Axaaros called The Zar by enemies"
+          }
+        ]
+      },
+      {
+        "name": "The genocides",
+        "key": "the-genocides",
+        "info": [
+          {
+            "label": "Year",
+            "value": "TODO"
+          },
+          {
+            "label": "Place",
+            "value": "TODO"
+          },
+          {
+            "label": "Participants",
+            "value": "Human empire of Axaaros"
+          },
+          {
+            "label": "Outcome",
+            "value": "Genocides committed by the empire"
+          }
+        ]
+      },
+      {
+        "name": "The Holy Betrayal and fall of the empire",
+        "key": "the-holy-betrayal-and-fall-of-the-empire",
+        "info": [
+          {
+            "label": "Year",
+            "value": "TODO"
+          },
+          {
+            "label": "Place",
+            "value": "TODO"
+          },
+          {
+            "label": "Participants",
+            "value": "Human empire; other races"
+          },
+          {
+            "label": "Outcome",
+            "value": "Empire falls; humans driven out; ends the Age of Axaaros"
+          }
+        ]
+      }
     ]
   },
   {
@@ -68,6 +340,52 @@
       {
         "label": "Status",
         "value": "Present day"
+      }
+    ],
+    "event": [
+      {
+        "name": "Liberation after the fall of the empire",
+        "key": "liberation-after-the-fall-of-the-empire",
+        "info": [
+          {
+            "label": "Year",
+            "value": "A few hundred years before the present"
+          },
+          {
+            "label": "Place",
+            "value": "Whole world"
+          },
+          {
+            "label": "Participants",
+            "value": "Peoples of Luxona"
+          },
+          {
+            "label": "Outcome",
+            "value": "Liberation; world recovers and changes; story present day"
+          }
+        ]
+      },
+      {
+        "name": "Blood War",
+        "key": "blood-war",
+        "info": [
+          {
+            "label": "Year",
+            "value": "TODO"
+          },
+          {
+            "label": "Place",
+            "value": "TODO"
+          },
+          {
+            "label": "Participants",
+            "value": "TODO"
+          },
+          {
+            "label": "Outcome",
+            "value": "TODO — placement undecided (late Age of Axaaros or Renascence)"
+          }
+        ]
       }
     ]
   }

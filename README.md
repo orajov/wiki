@@ -6,7 +6,7 @@ Zapojené jsou tři sekce:
 
 - **Locations**: svět, kontinenty, regiony a zóny
 - **Beings**: kategorie bytostí, rasy a podrasy
-- **History**: věky jako nejvyšší úroveň stromu, plus přehled Timeline
+- **History**: věky (Age) a pod nimi události (Event), plus přehled Timeline
 
 ## Spuštění
 
@@ -84,12 +84,14 @@ Pro novou sekci:
 | `/#lore` | Lore zatím není připravené |
 | `/#history` | History: otevře první položku (Timeline) |
 | `/#history/age-of-ancients` | Věk s klíčem `age-of-ancients` |
+| `/#history/war-of-the-titans` | Událost s klíčem `war-of-the-titans` |
 | `/#location/gamaj` | Lokace s klíčem `gamaj` |
 | `/#being` | Strom bytostí bez článku |
 | `/#being/high-elf` | Bytost s klíčem `high-elf` |
 | `/admin#high-elf` | Úprava bytosti |
 | `/admin/locations#gamaj` | Úprava lokace |
 | `/admin/history#age-of-ancients` | Úprava věku |
+| `/admin/history#war-of-the-titans` | Úprava události |
 
 Neznámý klíč lokace otevře první svět. Neznámý klíč bytosti ukáže `Unknown being.`
 
@@ -100,10 +102,10 @@ Strom lokací je v `data/world/location.json`, strom bytostí v `data/world/bein
 ```
 world → continent[] → region[] → zone[]
 category → race[] → subraces[]
-age (kořen stromu, bez potomků)
+age → event[]
 ```
 
-Názvy věků historie se mění v `history.json` (pole `name`); klíče a URL zůstanou, dokud je nepřejmenuješ v administraci. Pořadí v souboru je pořadí ve stromu.
+Názvy věků a událostí historie se mění v `history.json` (pole `name`); klíče a URL zůstanou, dokud je nepřejmenuješ v administraci. Pořadí v souboru je pořadí ve stromu; v adminu jde přesunout položku tlačítky **Move up** / **Move down**, událost i pod jiný věk výběrem rodiče.
 
 Každý uzel má `name` (zobrazený název) a `key` (identifikátor v URL a v cestách). Klíč musí být v rámci sekce unikátní. Bytosti mohou mít navíc `info`, tedy řádky infoboxu:
 
@@ -126,9 +128,10 @@ img/world/being/civilized/elf/high-elf/high-elf.png
 
 ## Administrace
 
-- **Nová položka:** tlačítko **New …**, případně jiná úroveň v poli Level. Klíč se vytvoří z názvu.
+- **Nová položka:** tlačítko **New …**, případně jiná úroveň v poli Level. Klíč se vytvoří z názvu. U historie: **New age** a **New event**.
 - **Úprava:** klikni na položku ve stromu. Změna názvu klíč nemění. Pokud ho změnit chceš, zaškrtni **Update the key to match the name**; přejmenují se i složky a změní se URL.
 - **Přesun:** vyber jiného rodiče. Přesune se i obsah včetně potomků.
+- **Pořadí:** **Move up** / **Move down** mění pořadí mezi sourozenci (např. věky nebo události v jednom věku).
 - **Mazání:** jde jen u položek bez potomků.
 - **Obrázky:** PNG, JPEG, WebP nebo GIF do 8 MB. Uloží se jako WebP s delší stranou nejvýš 1600 px.
 

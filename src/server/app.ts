@@ -104,6 +104,14 @@ export function createApp({ root, renderPage, assetsRoot }: AppOptions): Hono {
   app.post("/api/:section", async (c) => c.json(await storeFor(c).create(await readInput(c)), 201));
   app.get("/api/:section/:key", async (c) => c.json(await storeFor(c).detail(c.req.param("key"))));
   app.put("/api/:section/:key", async (c) => c.json(await storeFor(c).update(c.req.param("key"), await readInput(c))));
+  app.post("/api/:section/:key/reorder", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as { direction?: unknown } | null;
+    const direction = body?.direction;
+    if (direction !== "up" && direction !== "down") {
+      throw new AppError(422, 'Direction must be "up" or "down".');
+    }
+    return c.json(await storeFor(c).reorder(c.req.param("key"), direction));
+  });
   app.delete("/api/:section/:key", async (c) => {
     await storeFor(c).delete(c.req.param("key"));
     return c.body(null, 204);

@@ -2,7 +2,7 @@ import { SECTIONS, SECTION_LIST } from "../../shared/sections.ts";
 import { slugify } from "../../shared/slug.ts";
 import { findEntry, keyPath } from "../../shared/tree.ts";
 import type { TreeNode } from "../../shared/types.ts";
-import { deleteEntry, fetchEntry, fetchTree, saveEntry } from "../lib/api.ts";
+import { deleteEntry, fetchEntry, fetchTree, reorderEntry, saveEntry } from "../lib/api.ts";
 import { byId, errorMessage } from "../lib/dom.ts";
 import { homeLinkHtml } from "../lib/home-link.ts";
 import { html, setHtml } from "../lib/html.ts";
@@ -29,6 +29,8 @@ const imageEl = byId("image", HTMLInputElement);
 const previewEl = byId("image-preview", HTMLElement);
 const removeImageEl = byId("remove-image", HTMLInputElement);
 const deleteBtn = byId("delete", HTMLButtonElement);
+const moveUpBtn = byId("move-up", HTMLButtonElement);
+const moveDownBtn = byId("move-down", HTMLButtonElement);
 const parentFields = new ParentFields(byId("parent-fields", HTMLElement), section);
 
 let tree: TreeNode[] = [];
@@ -67,6 +69,8 @@ function resetForm(key: string | null, level: string): void {
   levelEl.disabled = key !== null;
   renameKeyWrap.hidden = key === null;
   deleteBtn.hidden = key === null;
+  moveUpBtn.hidden = key === null;
+  moveDownBtn.hidden = key === null;
   savedImage = null;
   showPreview(null);
   showInfoRows(infoRowsEl, []);
@@ -146,6 +150,17 @@ async function remove(): Promise<void> {
   setStatus("Deleted.");
 }
 
+async function reorder(direction: "up" | "down"): Promise<void> {
+  if (editedKey === null) {
+    return;
+  }
+  const key = editedKey;
+  await reorderEntry(section.id, key, direction);
+  await reloadTree();
+  await openEntry(key);
+  setStatus(direction === "up" ? "Moved up." : "Moved down.");
+}
+
 /** Runs a change with the buttons locked, so a double click cannot send it twice. */
 async function runLocked(action: () => Promise<void>): Promise<void> {
   const buttons = form.querySelectorAll<HTMLButtonElement>(".admin-form-actions button");
@@ -200,6 +215,8 @@ function bindEvents(): void {
     void runLocked(save);
   });
   deleteBtn.addEventListener("click", () => void runLocked(remove));
+  moveUpBtn.addEventListener("click", () => void runLocked(() => reorder("up")));
+  moveDownBtn.addEventListener("click", () => void runLocked(() => reorder("down")));
   window.addEventListener("hashchange", () => void openFromHash().catch(reportError));
 }
 

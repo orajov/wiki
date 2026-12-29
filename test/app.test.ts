@@ -30,6 +30,62 @@ test("pages and API answer on their URLs", async (t) => {
   assert.equal((await send("/api/unknown")).status, 404);
 });
 
+test("history ages and events can be created and reordered", async (t) => {
+  const { send, wiki } = await setup(t);
+  await wiki.write(
+    "data/world/history.json",
+    `${JSON.stringify([{ name: "Age A", key: "age-a" }, { name: "Age B", key: "age-b" }], null, 2)}\n`,
+  );
+
+  const created = await send("/api/history", {
+    method: "POST",
+    headers: { origin: BASE },
+    body: (() => {
+      const body = new FormData();
+      body.set("level", "event");
+      body.set("parentKey", "age-a");
+      body.set("key", "first-event");
+      body.set("name", "First event");
+      body.set("article", "It happened.");
+      body.set("info", JSON.stringify([{ label: "Year", value: "TODO" }]));
+      return body;
+    })(),
+  });
+  assert.equal(created.status, 201);
+  const detail = (await created.json()) as { level: string; key: string };
+  assert.equal(detail.level, "event");
+  assert.equal(detail.key, "first-event");
+
+  const second = await send("/api/history", {
+    method: "POST",
+    headers: { origin: BASE },
+    body: (() => {
+      const body = new FormData();
+      body.set("level", "event");
+      body.set("parentKey", "age-a");
+      body.set("key", "second-event");
+      body.set("name", "Second event");
+      body.set("article", "");
+      body.set("info", "[]");
+      return body;
+    })(),
+  });
+  assert.equal(second.status, 201);
+
+  const reordered = await send("/api/history/second-event/reorder", {
+    method: "POST",
+    headers: { origin: BASE, "content-type": "application/json" },
+    body: JSON.stringify({ direction: "up" }),
+  });
+  assert.equal(reordered.status, 200);
+
+  const tree = (await (await send("/api/history")).json()) as Array<{ key: string; children: Array<{ key: string }> }>;
+  assert.deepEqual(
+    tree.find((node) => node.key === "age-a")?.children.map((node) => node.key),
+    ["second-event", "first-event"],
+  );
+});
+
 test("a form with an image creates an entry", async (t) => {
   const { send } = await setup(t);
   const body = new FormData();

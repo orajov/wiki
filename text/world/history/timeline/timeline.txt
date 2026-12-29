@@ -1,14 +1,27 @@
-Overview of the ages of Luxona, oldest to newest.
+Overview of the ages of Luxona and their events, oldest to newest.
 
-1. Age of Ancients
-2. Age of Elves
-3. Age of Orcs (alternative name under consideration: Age of Schism)
-4. Age of Axaaros (also called the age of the Zar)
-5. Renascence — the present day
+Age of Ancients
+- Creation of the beast-folk races
+- War of the Titans
 
-Open questions across the timeline:
-- TODO: exact placement of the event that created the Deathlands within the Age of Elves (uncertain).
-- TODO: what ends the Age of Orcs (undecided).
-- TODO: placement of the Blood War — late Age of Axaaros or Renascence (undecided).
+Age of Elves
+- Destruction of Deathlands (exact timing TODO)
+- The war obsession
 
-Use the tree on the left, or the links below, to open each age.
+Age of Orcs (alternative name under consideration: Age of Schism)
+- Transformation of elves into orcs
+- Orc wars against the elves
+- Orc wars against humans
+- Orc expansion across the world
+- End of the Age of Orcs (TODO — undecided)
+
+Age of Axaaros (also called the age of the Zar)
+- Rise of the human empire under emperor Axaaros
+- The genocides
+- The Holy Betrayal and fall of the empire
+
+Renascence — the present day
+- Liberation after the fall of the empire
+- Blood War (TODO — may belong to late Age of Axaaros or Renascence)
+
+Use the tree on the left, or the links below, to open each age or event.

@@ -205,6 +205,10 @@
   background: linear-gradient(180deg, #3d4d38 0%, #243024 100%);
 }
 
+.admin-reorder {
+  background: linear-gradient(180deg, #3a4558 0%, #252c3a 100%);
+}
+
 .admin-delete {
   color: #f0c8c8;
   border-color: #7a3d3d;

@@ -149,3 +149,31 @@ test("parallel saves do not overwrite each other", async (t) => {
   const tree = await store.tree();
   assert.ok(keys.every((key) => findEntry(tree, key)));
 });
+
+test("reorder moves an entry among its siblings", async (t) => {
+  const wiki = await createWiki(t);
+  await wiki.write(
+    "data/world/history.json",
+    `${JSON.stringify(
+      [
+        { name: "Age A", key: "age-a", event: [{ name: "First", key: "first" }, { name: "Second", key: "second" }] },
+        { name: "Age B", key: "age-b" },
+      ],
+      null,
+      2,
+    )}\n`,
+  );
+  const store = new TreeStore(wiki.root, SECTIONS.history);
+
+  await store.reorder("second", "up");
+  assert.deepEqual(
+    (await store.tree())[0]?.children.map((node) => node.key),
+    ["second", "first"],
+  );
+
+  await store.reorder("age-b", "up");
+  assert.deepEqual(
+    (await store.tree()).map((node) => node.key),
+    ["age-b", "age-a"],
+  );
+});
