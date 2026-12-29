@@ -58,11 +58,8 @@ export const SECTIONS: Record<SectionId, SectionConfig> = {
     title: "History",
     adminTitle: "History admin",
     adminPath: "/admin/history",
-    levels: [
-      { id: "timeline", childField: "period", childrenLabel: "Periods" },
-      { id: "period", childField: null, childrenLabel: "" },
-    ],
-    createButtons: ["period"],
+    levels: [{ id: "age", childField: null, childrenLabel: "" }],
+    createButtons: ["age"],
     hasInfo: true,
     opensFirstEntry: true,
   },

@@ -2,68 +2,72 @@
   {
     "name": "Timeline",
     "key": "timeline",
-    "period": [
+    "info": [
       {
-        "name": "Age of Ancients",
-        "key": "age-of-ancients",
-        "info": [
-          {
-            "label": "Order",
-            "value": "1"
-          }
-        ]
+        "label": "Type",
+        "value": "Overview"
+      }
+    ]
+  },
+  {
+    "name": "Age of Ancients",
+    "key": "age-of-ancients",
+    "info": [
+      {
+        "label": "Order",
+        "value": "1"
+      }
+    ]
+  },
+  {
+    "name": "Age of Elves",
+    "key": "age-of-elves",
+    "info": [
+      {
+        "label": "Order",
+        "value": "2"
+      }
+    ]
+  },
+  {
+    "name": "Age of Orcs",
+    "key": "age-of-orcs",
+    "info": [
+      {
+        "label": "Order",
+        "value": "3"
       },
       {
-        "name": "Age of Elves",
-        "key": "age-of-elves",
-        "info": [
-          {
-            "label": "Order",
-            "value": "2"
-          }
-        ]
+        "label": "Alternative name",
+        "value": "Age of Schism (under consideration)"
+      }
+    ]
+  },
+  {
+    "name": "Age of Axaaros",
+    "key": "age-of-axaaros",
+    "info": [
+      {
+        "label": "Order",
+        "value": "4"
       },
       {
-        "name": "Age of Orcs",
-        "key": "age-of-orcs",
-        "info": [
-          {
-            "label": "Order",
-            "value": "3"
-          },
-          {
-            "label": "Alternative name",
-            "value": "Age of Schism (under consideration)"
-          }
-        ]
+        "label": "Also called",
+        "value": "Age of the Zar"
+      }
+    ]
+  },
+  {
+    "name": "Renascence",
+    "key": "renascence",
+    "info": [
+      {
+        "label": "Order",
+        "value": "5"
       },
       {
-        "name": "Age of Axaaros",
-        "key": "age-of-axaaros",
-        "info": [
-          {
-            "label": "Order",
-            "value": "4"
-          },
-          {
-            "label": "Also called",
-            "value": "Age of the Zar"
-          }
-        ]
-      },
-      {
-        "name": "Renascence",
-        "key": "renascence",
-        "info": [
-          {
-            "label": "Order",
-            "value": "5"
-          },
-          {
-            "label": "Status",
-            "value": "Present day"
-          }
-        ]
+        "label": "Status",
+        "value": "Present day"
       }
     ]
   }

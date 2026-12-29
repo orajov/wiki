@@ -6,7 +6,7 @@ Zapojené jsou tři sekce:
 
 - **Locations**: svět, kontinenty, regiony a zóny
 - **Beings**: kategorie bytostí, rasy a podrasy
-- **History**: časová osa a historická období (ages)
+- **History**: věky jako nejvyšší úroveň stromu, plus přehled Timeline
 
 ## Spuštění
 
@@ -79,17 +79,17 @@ Pro novou sekci:
 | URL | Co se zobrazí |
 | --- | --- |
 | `/` | Hlavní menu |
-| `/#explore` | Menu Explore: Lore / Beings / Locations |
+| `/#explore` | Menu Explore: Lore / Beings / Locations / History |
 | `/#edit` | Odkazy do administrace |
 | `/#lore` | Lore zatím není připravené |
-| `/#history` | Časová osa historie (přehled období) |
-| `/#history/age-of-ancients` | Historické období s klíčem `age-of-ancients` |
+| `/#history` | History: otevře první položku (Timeline) |
+| `/#history/age-of-ancients` | Věk s klíčem `age-of-ancients` |
 | `/#location/gamaj` | Lokace s klíčem `gamaj` |
 | `/#being` | Strom bytostí bez článku |
 | `/#being/high-elf` | Bytost s klíčem `high-elf` |
 | `/admin#high-elf` | Úprava bytosti |
 | `/admin/locations#gamaj` | Úprava lokace |
-| `/admin/history#timeline` | Úprava historie |
+| `/admin/history#age-of-ancients` | Úprava věku |
 
 Neznámý klíč lokace otevře první svět. Neznámý klíč bytosti ukáže `Unknown being.`
 
@@ -100,10 +100,10 @@ Strom lokací je v `data/world/location.json`, strom bytostí v `data/world/bein
 ```
 world → continent[] → region[] → zone[]
 category → race[] → subraces[]
-timeline → period[]
+age (kořen stromu, bez potomků)
 ```
 
-Názvy období historie se mění v `history.json` (pole `name`); klíče a URL zůstanou, dokud je nepřejmenuješ v administraci.
+Názvy věků historie se mění v `history.json` (pole `name`); klíče a URL zůstanou, dokud je nepřejmenuješ v administraci. Pořadí v souboru je pořadí ve stromu.
 
 Každý uzel má `name` (zobrazený název) a `key` (identifikátor v URL a v cestách). Klíč musí být v rámci sekce unikátní. Bytosti mohou mít navíc `info`, tedy řádky infoboxu:
 
