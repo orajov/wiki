@@ -13,8 +13,9 @@ interface MenuItem {
 
 const homeLink = homeLinkHtml("#", "Home menu");
 
-function menuPage(label: string, items: MenuItem[]): SafeHtml {
+function menuPage(label: string, items: MenuItem[], showHome = true): SafeHtml {
   return html`
+    ${showHome && html`<div class="menu-planet-home">${homeLink}</div>`}
     <div class="game-menu-screen">
       <div class="game-menu-frame">
         ${["tl", "tr", "bl", "br"].map(
@@ -29,10 +30,14 @@ function menuPage(label: string, items: MenuItem[]): SafeHtml {
 }
 
 export function homePage(): SafeHtml {
-  return menuPage("Main menu", [
-    { label: "Explore", href: "#explore" },
-    { label: "Edit", href: "#edit" },
-  ]);
+  return menuPage(
+    "Main menu",
+    [
+      { label: "Explore", href: "#explore" },
+      { label: "Edit", href: "#edit" },
+    ],
+    false,
+  );
 }
 
 export function explorePage(): SafeHtml {
