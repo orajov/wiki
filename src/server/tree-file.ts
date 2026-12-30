@@ -59,7 +59,7 @@ function parseNodes(value: unknown, section: SectionConfig, depth: number, where
 }
 
 export function parseTreeFile(raw: string, section: SectionConfig): TreeFile {
-  const tree = parseNodes(JSON.parse(raw), section, 0, `${section.id}.json`, new Set());
+  const tree = parseNodes(JSON.parse(raw), section, 0, section.file, new Set());
   const indent = /^\[\r?\n( +)/.exec(raw)?.[1]?.length ?? 2;
   return { tree, indent };
 }

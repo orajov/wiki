@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { isValidKey, slugify } from "../src/shared/slug.ts";
 
 test("slugify handles accents, apostrophes and special letters", () => {
-  assert.equal(slugify("Černý Rytíř"), "cerny-rytir");
+  assert.equal(slugify("Éowyn of Rohan"), "eowyn-of-rohan");
   assert.equal(slugify("Goldkeeper's Keep"), "goldkeepers-keep");
   assert.equal(slugify("Devil’s Pass"), "devils-pass");
   assert.equal(slugify("  Łódź & Straße  "), "lodz-strasse");

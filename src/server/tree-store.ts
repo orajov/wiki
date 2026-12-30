@@ -1,7 +1,8 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { placeholderArticle } from "../shared/placeholder.ts";
 import type { SectionConfig } from "../shared/sections.ts";
-import { isValidKey } from "../shared/slug.ts";
+import { slugify } from "../shared/slug.ts";
 import { findEntry, keyPath, type TreeEntry } from "../shared/tree.ts";
 import type { EntryDetail, InfoRow, TreeNode } from "../shared/types.ts";
 import { AppError, isMissingFile } from "./errors.ts";
@@ -13,7 +14,7 @@ export interface EntryInput {
   level: string;
   /** Key of the direct parent; ignored for the top level. */
   parentKey: string;
-  key: string;
+  /** The key, and with it all file names and URLs, always follows from the name. */
   name: string;
   article: string;
   info: InfoRow[];
@@ -29,7 +30,7 @@ const IMAGE_EXTENSIONS = [".webp", ".png"] as const;
 const GITKEEP = ".gitkeep";
 
 /**
- * Reads and writes one section: its tree in data/world/{section}.json and the
+ * Reads and writes one section: its tree in data/{group}/{file} and the
  * articles and images in folders that mirror the tree.
  */
 export class TreeStore {
@@ -41,7 +42,7 @@ export class TreeStore {
   constructor(root: string, section: SectionConfig) {
     this.#root = root;
     this.#section = section;
-    this.#jsonPath = path.join(root, "data/world", `${section.id}.json`);
+    this.#jsonPath = path.join(root, "data", section.group, section.file);
   }
 
   async tree(): Promise<TreeNode[]> {
@@ -70,6 +71,26 @@ export class TreeStore {
     return this.#exclusive(() => this.#save(key, input));
   }
 
+  reorder(key: string, direction: "up" | "down"): Promise<EntryDetail> {
+    return this.#exclusive(async () => {
+      const file = await this.#load();
+      const entry = this.#require(file.tree, key);
+      const index = entry.siblings.indexOf(entry.node);
+      const swapWith = direction === "up" ? index - 1 : index + 1;
+      if (swapWith >= 0 && swapWith < entry.siblings.length) {
+        const other = entry.siblings[swapWith];
+        if (other) {
+          entry.siblings[swapWith] = entry.node;
+          entry.siblings[index] = other;
+          await this.#transaction(async (tx) => {
+            await tx.replace(this.#jsonPath, serializeTreeFile(file, this.#section));
+          });
+        }
+      }
+      return this.detail(key);
+    });
+  }
+
   delete(key: string): Promise<void> {
     return this.#exclusive(async () => {
       const file = await this.#load();
@@ -92,17 +113,22 @@ export class TreeStore {
   }
 
   async #save(originalKey: string | null, input: EntryInput): Promise<EntryDetail> {
+    const key = slugify(input.name);
     const file = await this.#load();
     const existing = originalKey === null ? null : this.#require(file.tree, originalKey);
-    const parent = this.#validate(file.tree, existing, input);
+    const parent = this.#validate(file.tree, existing, input, key);
     // Convert first: a broken upload must fail before anything on disk changes.
     const image = input.image instanceof Uint8Array ? await convertUpload(input.image) : input.image;
 
     const oldKeys = existing ? keyPath(existing) : null;
-    const newKeys = [...(parent ? keyPath(parent) : []), input.key];
+    const newKeys = [...(parent ? keyPath(parent) : []), key];
+    const article =
+      existing && input.article.trim() === placeholderArticle(existing.node.name, existing.node.key)
+        ? placeholderArticle(input.name, key)
+        : input.article;
 
-    const node: TreeNode = existing?.node ?? { key: input.key, name: input.name, info: [], children: [] };
-    node.key = input.key;
+    const node: TreeNode = existing?.node ?? { key, name: input.name, info: [], children: [] };
+    node.key = key;
     node.name = input.name;
     if (this.#section.hasInfo) {
       node.info = input.info;
@@ -119,18 +145,18 @@ export class TreeStore {
           await this.#relocate(tx, kind, oldKeys, newKeys);
         }
       }
-      await this.#writeArticle(tx, newKeys, input.article);
+      await this.#writeArticle(tx, newKeys, article);
       await this.#writeImage(tx, newKeys, image);
       await tx.replace(this.#jsonPath, serializeTreeFile(file, this.#section));
     });
     if (oldKeys) {
       await this.#prune(oldKeys);
     }
-    return this.detail(input.key);
+    return this.detail(key);
   }
 
   /** Returns the parent entry, or null for the top level. */
-  #validate(tree: TreeNode[], existing: TreeEntry | null, input: EntryInput): TreeEntry | null {
+  #validate(tree: TreeNode[], existing: TreeEntry | null, input: EntryInput, key: string): TreeEntry | null {
     const depth = this.#section.levels.findIndex((level) => level.id === input.level);
     if (depth === -1) {
       throw new AppError(422, "Invalid level.");
@@ -141,11 +167,12 @@ export class TreeStore {
     if (input.name === "") {
       throw new AppError(422, "Fill in the name.");
     }
-    if (!isValidKey(input.key)) {
-      throw new AppError(422, "The key may contain only a-z, 0-9 and single hyphens.");
+    if (key === "") {
+      throw new AppError(422, "The name must contain at least one letter a-z or a number.");
     }
-    if (input.key !== existing?.node.key && findEntry(tree, input.key)) {
-      throw new AppError(409, `The key "${input.key}" is already used.`);
+    const sameKey = findEntry(tree, key);
+    if (sameKey && sameKey.node !== existing?.node) {
+      throw new AppError(409, `The name is too similar to "${sameKey.node.name}": both have the key "${key}".`);
     }
     if (input.info.some((row) => row.label === "" || row.value === "")) {
       throw new AppError(422, "Each info row must have both a label and a value.");
@@ -265,7 +292,7 @@ export class TreeStore {
   }
 
   #dir(kind: ContentKind, keys: string[]): string {
-    return path.join(this.#root, kind, "world", this.#section.id, ...keys);
+    return path.join(this.#root, kind, this.#section.group, this.#section.id, ...keys);
   }
 
   #file(kind: ContentKind, keys: string[], extension: string): string {

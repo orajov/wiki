@@ -13,16 +13,13 @@
     <div class="admin-shell">
       <header class="wiki-top-header">
         <div class="wiki-top-inner">
-          <span id="home-link"></span>
-          <div class="admin-top-title">
-            <p class="admin-kicker">Fantasy Wiki</p>
-            <h1 id="admin-title"></h1>
+          <div class="admin-heading">
+            <span id="home-link"></span>
+            <h1 id="admin-title" class="admin-title"></h1>
           </div>
-          <nav id="admin-nav" class="wiki-top-nav" aria-label="Admin sections"></nav>
+          <div id="create-buttons" class="admin-create-buttons"></div>
         </div>
       </header>
-
-      <div id="create-buttons" class="admin-tree-actions"></div>
 
       <main class="admin-layout">
         <aside class="admin-tree-panel">
@@ -48,16 +45,10 @@
               <input type="text" id="name" maxlength="80" required />
             </label>
 
-            <div>
-              <label>
-                key
-                <input type="text" id="key" maxlength="80" readonly required />
-              </label>
-              <label id="rename-key-wrap" class="admin-check">
-                <input type="checkbox" id="rename-key" />
-                Update the key to match the name (changes the page URL)
-              </label>
-            </div>
+            <label>
+              key
+              <input type="text" id="key" readonly />
+            </label>
 
             <fieldset id="info" class="admin-info">
               <legend>info</legend>
@@ -83,6 +74,8 @@
             </div>
 
             <div class="admin-form-actions">
+              <button type="button" id="move-up" hidden>Move up</button>
+              <button type="button" id="move-down" hidden>Move down</button>
               <button type="submit" class="admin-save">Save</button>
               <button type="button" class="admin-delete" id="delete" hidden>Delete</button>
             </div>

@@ -65,7 +65,6 @@ async function readInput(c: Context): Promise<EntryInput> {
   return {
     level: text("level"),
     parentKey: text("parentKey"),
-    key: text("key").trim(),
     name: text("name").trim(),
     article: text("article"),
     info: parseInfo(text("info")),
@@ -75,8 +74,7 @@ async function readInput(c: Context): Promise<EntryInput> {
 
 export function createApp({ root, renderPage, assetsRoot }: AppOptions): Hono {
   const stores = new Map(SECTION_LIST.map((section) => [section.id, new TreeStore(root, section)]));
-  const storeFor = (c: Context): TreeStore => {
-    const id = c.req.param("section");
+  const storeFor = (id: string | undefined): TreeStore => {
     const store = isSectionId(id) ? stores.get(id) : undefined;
     if (!store) {
       throw new AppError(404, "Unknown section.");
@@ -100,12 +98,21 @@ export function createApp({ root, renderPage, assetsRoot }: AppOptions): Hono {
       },
     }),
   );
-  app.get("/api/:section", async (c) => c.json(await storeFor(c).tree()));
-  app.post("/api/:section", async (c) => c.json(await storeFor(c).create(await readInput(c)), 201));
-  app.get("/api/:section/:key", async (c) => c.json(await storeFor(c).detail(c.req.param("key"))));
-  app.put("/api/:section/:key", async (c) => c.json(await storeFor(c).update(c.req.param("key"), await readInput(c))));
+  app.get("/api/:section", async (c) => c.json(await storeFor(c.req.param("section")).tree()));
+  app.post("/api/:section", async (c) => c.json(await storeFor(c.req.param("section")).create(await readInput(c)), 201));
+  app.get("/api/:section/:key", async (c) => c.json(await storeFor(c.req.param("section")).detail(c.req.param("key"))));
+  app.post("/api/:section/:key/move", async (c) => {
+    const body: unknown = await c.req.json().catch(() => null);
+    const direction =
+      body !== null && typeof body === "object" && "direction" in body ? body.direction : undefined;
+    if (direction !== "up" && direction !== "down") {
+      throw new AppError(422, "Direction must be up or down.");
+    }
+    return c.json(await storeFor(c.req.param("section")).reorder(c.req.param("key"), direction));
+  });
+  app.put("/api/:section/:key", async (c) => c.json(await storeFor(c.req.param("section")).update(c.req.param("key"), await readInput(c))));
   app.delete("/api/:section/:key", async (c) => {
-    await storeFor(c).delete(c.req.param("key"));
+    await storeFor(c.req.param("section")).delete(c.req.param("key"));
     return c.body(null, 204);
   });
 
@@ -116,6 +123,18 @@ export function createApp({ root, renderPage, assetsRoot }: AppOptions): Hono {
     }
   });
   app.use("/img/*", serveStatic({ root }));
+
+  // The page background is the image of the first location, whatever its current file is.
+  app.get("/background", async (c) => {
+    const store = storeFor("location");
+    const [first] = await store.tree();
+    const image = first && (await store.detail(first.key)).image;
+    if (!image) {
+      return c.notFound();
+    }
+    c.header("Cache-Control", "no-cache");
+    return c.redirect(image);
+  });
 
   app.get("/", async (c) => c.html(await renderPage("wiki")));
   for (const { adminPath } of SECTION_LIST) {

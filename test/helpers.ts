@@ -57,6 +57,10 @@ export async function createWiki(t: TestContext): Promise<Wiki> {
   };
   await wiki.write("data/world/location.json", `${JSON.stringify(LOCATIONS, null, 4)}\n`);
   await wiki.write("data/world/being.json", `${JSON.stringify(BEINGS, null, 2)}\n`);
+  await wiki.write("data/world/knowledge.json", "[]\n");
+  await wiki.write("data/lore/story.json", "[]\n");
+  await wiki.write("data/lore/history.json", "[]\n");
+  await wiki.write("data/lore/characters.json", "[]\n");
   return wiki;
 }
 
@@ -64,6 +68,6 @@ export function pngImage(width = 4, height = 4): Promise<Buffer> {
   return sharp({ create: { width, height, channels: 3, background: "#cfb67e" } }).png().toBuffer();
 }
 
-export function entryInput(values: Partial<EntryInput> & Pick<EntryInput, "level" | "key" | "name">): EntryInput {
+export function entryInput(values: Partial<EntryInput> & Pick<EntryInput, "level" | "name">): EntryInput {
   return { parentKey: "", article: "", info: [], image: null, ...values };
 }

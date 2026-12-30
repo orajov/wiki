@@ -23,7 +23,15 @@ test("pages and API answer on their URLs", async (t) => {
   assert.equal(await (await send("/")).text(), "page:wiki");
   assert.equal(await (await send("/admin")).text(), "page:admin");
   assert.equal(await (await send("/admin/locations")).text(), "page:admin");
+  assert.equal(await (await send("/admin/knowledge")).text(), "page:admin");
+  assert.equal(await (await send("/admin/story")).text(), "page:admin");
+  assert.equal(await (await send("/admin/history")).text(), "page:admin");
+  assert.equal(await (await send("/admin/characters")).text(), "page:admin");
   assert.equal((await send("/api/being")).status, 200);
+  assert.equal((await send("/api/knowledge")).status, 200);
+  assert.equal((await send("/api/story")).status, 200);
+  assert.equal((await send("/api/history")).status, 200);
+  assert.equal((await send("/api/character")).status, 200);
   assert.equal((await send("/api/being/missing")).status, 404);
   assert.equal((await send("/api/unknown")).status, 404);
 });
@@ -33,7 +41,6 @@ test("a form with an image creates an entry", async (t) => {
   const body = new FormData();
   body.set("level", "race");
   body.set("parentKey", "civilized");
-  body.set("key", "orc");
   body.set("name", "Orc");
   body.set("article", "Strong.");
   body.set("info", JSON.stringify([{ label: "Homeland", value: "Gamaj" }, { label: "", value: "" }]));
@@ -48,6 +55,36 @@ test("a form with an image creates an entry", async (t) => {
   assert.equal(image.status, 200);
   assert.equal(image.headers.get("content-type"), "image/webp");
   assert.match(image.headers.get("cache-control") ?? "", /immutable/);
+});
+
+test("the background follows the first location when it is renamed", async (t) => {
+  const { send, wiki } = await setup(t);
+  assert.equal((await send("/background")).status, 404);
+  await wiki.write("img/world/location/luxona/luxona.png", await pngImage());
+  assert.match((await send("/background")).headers.get("location") ?? "", /luxona\/luxona\.png/);
+
+  const body = new FormData();
+  body.set("level", "world");
+  body.set("name", "New Luxona");
+  assert.equal((await send("/api/location/luxona", { method: "PUT", body })).status, 200);
+  const target = (await send("/background")).headers.get("location") ?? "";
+  assert.match(target, /new-luxona\/new-luxona\.png/);
+  assert.equal((await send(target)).status, 200);
+});
+
+test("an entry can be moved among its siblings", async (t) => {
+  const { send } = await setup(t);
+  const moved = await send("/api/being/human/move", {
+    method: "POST",
+    headers: { origin: BASE, "content-type": "application/json" },
+    body: JSON.stringify({ direction: "up" }),
+  });
+  assert.equal(moved.status, 200);
+  const tree = (await (await send("/api/being")).json()) as { key: string; children: { key: string }[] }[];
+  assert.deepEqual(
+    tree[0]?.children.map((node) => node.key),
+    ["human", "elf"],
+  );
 });
 
 test("other websites and other hosts are rejected", async (t) => {

@@ -2,7 +2,7 @@ import { SECTIONS, SECTION_LIST } from "../../shared/sections.ts";
 import { slugify } from "../../shared/slug.ts";
 import { findEntry, keyPath } from "../../shared/tree.ts";
 import type { TreeNode } from "../../shared/types.ts";
-import { deleteEntry, fetchEntry, fetchTree, saveEntry } from "../lib/api.ts";
+import { deleteEntry, fetchEntry, fetchTree, moveEntry, saveEntry } from "../lib/api.ts";
 import { byId, errorMessage } from "../lib/dom.ts";
 import { homeLinkHtml } from "../lib/home-link.ts";
 import { html, setHtml } from "../lib/html.ts";
@@ -20,8 +20,6 @@ const statusEl = byId("form-status", HTMLElement);
 const levelEl = byId("level", HTMLSelectElement);
 const nameEl = byId("name", HTMLInputElement);
 const keyEl = byId("key", HTMLInputElement);
-const renameKeyWrap = byId("rename-key-wrap", HTMLElement);
-const renameKeyEl = byId("rename-key", HTMLInputElement);
 const infoEl = byId("info", HTMLFieldSetElement);
 const infoRowsEl = byId("info-rows", HTMLElement);
 const articleEl = byId("article", HTMLTextAreaElement);
@@ -29,6 +27,8 @@ const imageEl = byId("image", HTMLInputElement);
 const previewEl = byId("image-preview", HTMLElement);
 const removeImageEl = byId("remove-image", HTMLInputElement);
 const deleteBtn = byId("delete", HTMLButtonElement);
+const moveUpBtn = byId("move-up", HTMLButtonElement);
+const moveDownBtn = byId("move-down", HTMLButtonElement);
 const parentFields = new ParentFields(byId("parent-fields", HTMLElement), section);
 
 let tree: TreeNode[] = [];
@@ -52,11 +52,28 @@ function levelDepth(): number {
 }
 
 function syncKey(): void {
-  keyEl.value = editedKey !== null && !renameKeyEl.checked ? editedKey : slugify(nameEl.value);
+  keyEl.value = slugify(nameEl.value);
 }
 
 function showPreview(url: string | null): void {
   setHtml(previewEl, url ? html`<img src="${url}" alt="Image preview" />` : html`No image`);
+}
+
+function visibleInfo(rows: { label: string; value: string }[]): { label: string; value: string }[] {
+  return rows.filter((row) => row.label.toLowerCase() !== "order");
+}
+
+function syncMoveButtons(key: string | null): void {
+  const editing = key !== null;
+  moveUpBtn.hidden = !editing;
+  moveDownBtn.hidden = !editing;
+  if (!editing) {
+    return;
+  }
+  const entry = findEntry(tree, key);
+  const index = entry ? entry.siblings.indexOf(entry.node) : -1;
+  moveUpBtn.disabled = index <= 0;
+  moveDownBtn.disabled = !entry || index === entry.siblings.length - 1;
 }
 
 /** Puts the form into its initial state for creating or editing. */
@@ -65,11 +82,11 @@ function resetForm(key: string | null, level: string): void {
   editedKey = key;
   levelEl.value = level;
   levelEl.disabled = key !== null;
-  renameKeyWrap.hidden = key === null;
   deleteBtn.hidden = key === null;
   savedImage = null;
   showPreview(null);
   showInfoRows(infoRowsEl, []);
+  syncMoveButtons(key);
   setStatus("");
 }
 
@@ -96,7 +113,8 @@ async function openEntry(key: string): Promise<void> {
   nameEl.value = detail.name;
   syncKey();
   articleEl.value = detail.article;
-  showInfoRows(infoRowsEl, detail.info);
+  showInfoRows(infoRowsEl, visibleInfo(detail.info));
+  syncMoveButtons(detail.key);
   savedImage = detail.image;
   showPreview(savedImage);
   formTitle.textContent = detail.name;
@@ -119,10 +137,9 @@ async function save(): Promise<void> {
   const body = new FormData();
   body.set("level", levelEl.value);
   body.set("parentKey", parentFields.parentKey);
-  body.set("key", keyEl.value);
   body.set("name", nameEl.value);
   body.set("article", articleEl.value);
-  body.set("info", JSON.stringify(readInfoRows(infoRowsEl)));
+  body.set("info", JSON.stringify(visibleInfo(readInfoRows(infoRowsEl))));
   body.set("removeImage", removeImageEl.checked ? "1" : "0");
   const file = imageEl.files?.[0];
   if (file) {
@@ -134,6 +151,16 @@ async function save(): Promise<void> {
   await reloadTree();
   await openEntry(saved.key);
   setStatus("Saved.");
+}
+
+async function move(direction: "up" | "down"): Promise<void> {
+  if (editedKey === null) {
+    return;
+  }
+  await moveEntry(section.id, editedKey, direction);
+  await reloadTree();
+  await openEntry(editedKey);
+  setStatus("Moved.");
 }
 
 async function remove(): Promise<void> {
@@ -156,24 +183,19 @@ async function runLocked(action: () => Promise<void>): Promise<void> {
     reportError(error);
   } finally {
     for (const button of buttons) button.disabled = false;
+    syncMoveButtons(editedKey);
   }
 }
 
 function renderShell(): void {
-  document.title = section.adminTitle;
-  byId("admin-title", HTMLElement).textContent = section.adminTitle;
+  const title = `${section.heading} - edit mode`;
+  document.title = title;
+  byId("admin-title", HTMLElement).textContent = title;
   setHtml(byId("home-link", HTMLElement), homeLinkHtml("/", "Back to wiki"));
-  setHtml(
-    byId("admin-nav", HTMLElement),
-    html`${SECTION_LIST.map(
-      (item) =>
-        html`<a href="${item.adminPath}" class="top-nav-link ${item === section && "is-active"}">${item.title}</a>`,
-    )}`,
-  );
   setHtml(
     byId("create-buttons", HTMLElement),
     html`${section.createButtons.map(
-      (level) => html`<button type="button" class="top-nav-link" data-level="${level}">New ${level}</button>`,
+      (level) => html`<button type="button" class="create-btn" data-level="${level}">New ${level}</button>`,
     )}`,
   );
   setHtml(levelEl, html`${section.levels.map((level) => html`<option>${level.id}</option>`)}`);
@@ -189,7 +211,6 @@ function bindEvents(): void {
     formTitle.textContent = `New ${levelEl.value}`;
   });
   nameEl.addEventListener("input", syncKey);
-  renameKeyEl.addEventListener("change", syncKey);
   byId("add-info", HTMLButtonElement).addEventListener("click", () => addInfoRow(infoRowsEl));
   imageEl.addEventListener("change", () => {
     const file = imageEl.files?.[0];
@@ -200,6 +221,8 @@ function bindEvents(): void {
     void runLocked(save);
   });
   deleteBtn.addEventListener("click", () => void runLocked(remove));
+  moveUpBtn.addEventListener("click", () => void runLocked(() => move("up")));
+  moveDownBtn.addEventListener("click", () => void runLocked(() => move("down")));
   window.addEventListener("hashchange", () => void openFromHash().catch(reportError));
 }
 

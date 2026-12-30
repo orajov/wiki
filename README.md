@@ -1,15 +1,19 @@
 # Fantasy Wiki
 
-Wiki pro fantasy svět **Luxona**. Obsah leží přímo v repozitáři: struktura v JSON, články v `.txt` a obrázky v PNG nebo WebP. Upravuje se v lokální administraci. Celá aplikace je v TypeScriptu.
+Wiki for the fantasy world **Luxona**. Content lives in the repository: structure in JSON, articles in `.txt`, and images in PNG or WebP. It is edited in a local admin. The whole application is written in TypeScript.
 
-Zapojené jsou dvě sekce:
+Enabled sections:
 
-- **Locations**: svět, kontinenty, regiony a zóny
-- **Beings**: kategorie bytostí, rasy a podrasy
+- **World / Locations**: world, continents, regions, and zones
+- **World / Beings**: being categories, races, and subraces
+- **World / Knowledge**: schools and arts
+- **Lore / Story**: sagas and stories
+- **Lore / History**: ages and events
+- **Lore / Characters**: factions and characters
 
-## Spuštění
+## Running
 
-Je potřeba Node.js 24 nebo novější.
+Node.js 24 or newer is required.
 
 ```bash
 npm install
@@ -17,87 +21,105 @@ npm run dev
 ```
 
 - wiki: [http://127.0.0.1:8080](http://127.0.0.1:8080)
-- administrace bytostí: [http://127.0.0.1:8080/admin](http://127.0.0.1:8080/admin)
-- administrace lokací: [http://127.0.0.1:8080/admin/locations](http://127.0.0.1:8080/admin/locations)
+- beings admin: [http://127.0.0.1:8080/admin](http://127.0.0.1:8080/admin)
+- locations admin: [http://127.0.0.1:8080/admin/locations](http://127.0.0.1:8080/admin/locations)
+- knowledge admin: [http://127.0.0.1:8080/admin/knowledge](http://127.0.0.1:8080/admin/knowledge)
+- story admin: [http://127.0.0.1:8080/admin/story](http://127.0.0.1:8080/admin/story)
+- history admin: [http://127.0.0.1:8080/admin/history](http://127.0.0.1:8080/admin/history)
+- characters admin: [http://127.0.0.1:8080/admin/characters](http://127.0.0.1:8080/admin/characters)
 
-Jiný port nastavíš proměnnou `PORT`, například `PORT=3000 npm run dev`.
+Set a different port with `PORT`, for example `PORT=3000 npm run dev`.
 
-| Příkaz | Co dělá |
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | Vývojový server, změny v kódu klienta se projeví hned |
-| `npm run build` | Sestaví klienta do `dist/` |
-| `npm start` | Spustí sestavenou verzi (nejdřív `npm run build`) |
-| `npm test` | Testy |
-| `npm run typecheck` | Kontrola typů |
-| `npm run check` | Kontrola typů, testy i build najednou |
+| `npm run dev` | Development server; client code changes show up immediately |
+| `npm run build` | Builds the client into `dist/` |
+| `npm start` | Starts the built version (run `npm run build` first) |
+| `npm test` | Tests |
+| `npm run typecheck` | Type checking |
+| `npm run check` | Type checking, tests, and build together |
 
-Server běží jen na `127.0.0.1` a odmítá změny, které posílají cizí weby.
+The server listens only on `127.0.0.1` and rejects changes sent by other websites.
 
-## Struktura projektu
+## Project structure
 
 ```
 src/
-├── shared/                 # kód společný pro server i klienta
-│   ├── sections.ts         # popis sekcí a jejich úrovní
-│   ├── tree.ts             # hledání ve stromu
-│   ├── slug.ts             # tvorba a kontrola klíčů
+├── shared/                 # code shared by the server and the client
+│   ├── sections.ts         # section and level definitions
+│   ├── tree.ts             # tree lookup
+│   ├── slug.ts             # key creation and validation
+│   ├── entry-index.ts      # lookup of entries across sections
+│   ├── wiki-text.ts        # article paragraphs and wiki links
 │   └── types.ts
 ├── server/
-│   ├── main.ts             # spuštění serveru
-│   ├── app.ts              # API, obrázky, stránky a zabezpečení
-│   ├── tree-store.ts       # čtení a ukládání jedné sekce
-│   ├── tree-file.ts        # převod JSON souboru na strom a zpět
-│   ├── file-transaction.ts # změny souborů, které jdou vrátit zpět
-│   └── image.ts            # kontrola a převod nahraných obrázků
+│   ├── main.ts             # server startup
+│   ├── app.ts              # API, images, pages, and security
+│   ├── tree-store.ts       # reading and saving one section
+│   ├── tree-file.ts        # converting a JSON file to a tree and back
+│   ├── file-transaction.ts # file changes that can be rolled back
+│   └── image.ts            # image validation and conversion
 └── client/
-    ├── wiki/               # veřejná část
-    ├── admin/              # administrace
-    ├── lib/                # API klient, HTML šablony, strom
+    ├── wiki/               # public site
+    ├── admin/              # admin
+    ├── lib/                # API client, HTML templates, tree
     └── styles/
-test/                       # testy serveru a sdíleného kódu
-data/world/                 # location.json, being.json
-text/world/                 # články
-img/world/                  # obrázky
+test/                       # server and shared-code tests
+data/world/                 # location.json, being.json, knowledge.json
+data/lore/                  # story.json, history.json, characters.json
+text/world/                 # World articles
+text/lore/                  # Lore articles
+img/world/                  # World images
+img/lore/                   # Lore images
 ```
 
-Soubory `fraction.json`, `knowledge.json` a `data/lore/*.json` jsou prázdné a aplikace je zatím nečte.
+### How to add a section or a level
 
-### Jak přidat sekci nebo úroveň
+Differences between sections are described in `src/shared/sections.ts`. Storage, API, and admin are generic.
 
-Rozdíly mezi sekcemi popisuje `src/shared/sections.ts`. Úložiště, API i administrace jsou obecné.
+For a new section:
 
-Pro novou sekci:
+1. Add its `id` to `SectionId` and its definition to `SECTIONS`.
+2. Create `data/{group}/{file}` with the content `[]`.
+3. In `src/client/wiki/templates.ts`, add to `treeRows` what the infobox should show.
 
-1. Přidej její `id` do `SectionId` a popis do `SECTIONS`.
-2. Vytvoř `data/world/{id}.json` s obsahem `[]`.
-3. V `src/client/wiki/templates.ts` doplň do `treeRows`, co má ukazovat infobox.
+## Addresses
 
-## Adresy
-
-| URL | Co se zobrazí |
+| URL | What is shown |
 | --- | --- |
-| `/` | Hlavní menu |
-| `/#explore` | Menu Explore: Lore / Beings / Locations |
-| `/#edit` | Odkazy do administrace |
-| `/#lore` | Lore zatím není připravené |
-| `/#location/gamaj` | Lokace s klíčem `gamaj` |
-| `/#being` | Strom bytostí bez článku |
-| `/#being/high-elf` | Bytost s klíčem `high-elf` |
-| `/admin#high-elf` | Úprava bytosti |
-| `/admin/locations#gamaj` | Úprava lokace |
+| `/` | Main menu: Explore / Edit |
+| `/#explore` | Explore menu: Lore / World |
+| `/#edit` | Edit menu: Lore / World |
+| `/#explore/world` | World menu: Beings / Locations / Knowledge |
+| `/#edit/world` | Links to the World admin |
+| `/#explore/lore`, `/#lore` | Lore menu: Story / History / Characters |
+| `/#edit/lore` | Links to the Lore admin |
+| `/#location/gamaj` | Location with the key `gamaj` |
+| `/#being` | Beings tree without an article |
+| `/#being/high-elf` | Being with the key `high-elf` |
+| `/#knowledge` | Knowledge tree |
+| `/#story` | Story tree |
+| `/#history` | History tree |
+| `/#character` | Characters tree |
+| `/admin#high-elf` | Editing a being |
+| `/admin/locations#gamaj` | Editing a location |
 
-Neznámý klíč lokace otevře první svět. Neznámý klíč bytosti ukáže `Unknown being.`
+An unknown location key opens the first world. An unknown key in another section shows, for example, `Unknown being.`
 
 ## Data
 
-Strom lokací je v `data/world/location.json`, strom bytostí v `data/world/being.json`:
+The location tree is in `data/world/location.json`, the beings tree in `data/world/being.json`. Knowledge, History, Story, and Characters have two levels:
 
 ```
 world → continent[] → region[] → zone[]
 category → race[] → subraces[]
+school[] → art[]
+age[] → event[]
+saga[] → story[]
+faction[] → character[]
 ```
 
-Každý uzel má `name` (zobrazený název) a `key` (identifikátor v URL a v cestách). Klíč musí být v rámci sekce unikátní. Bytosti mohou mít navíc `info`, tedy řádky infoboxu:
+Each node has a `name` (display name) and a `key` (identifier in URLs and paths). The key is formed from the name (`Goldkeeper's Keep` → `goldkeepers-keep`) and must be unique within the section. Beings and some other sections can also have `info`, the infobox rows. A value that matches an entry name or key becomes a wiki link, including names inside a longer value:
 
 ```json
 {
@@ -107,25 +129,29 @@ Každý uzel má `name` (zobrazený název) a `key` (identifikátor v URL a v ce
 }
 ```
 
-Složky s obsahem kopírují strom a soubor se jmenuje podle klíče:
+Content folders mirror the tree, and the file is named after the key:
 
 ```
 text/world/location/luxona/gamaj/heartlands/bullbawl/bullbawl.txt
+text/world/knowledge/magic/fire/fire.txt
+text/lore/story/the-northern-cycle/the-harbor-pact/the-harbor-pact.txt
+text/lore/character/rangers/aragorn/aragorn.txt
 img/world/being/civilized/elf/high-elf/high-elf.png
 ```
 
-Článek je prostý text, HTML ani Markdown se nevykreslí. Bez článku stránka ukáže zástupný text, bez obrázku slovo `Image`.
+An article is plain text; HTML and Markdown are not rendered. A blank line starts a new paragraph. A link to another entry is written as `[[Gamaj]]` or `[[high-elf]]`. The same `[[…]]` syntax works in infobox values. Without an article the page shows placeholder text; without an image it shows the word `Image`.
 
-## Administrace
+## Admin
 
-- **Nová položka:** tlačítko **New …**, případně jiná úroveň v poli Level. Klíč se vytvoří z názvu.
-- **Úprava:** klikni na položku ve stromu. Změna názvu klíč nemění. Pokud ho změnit chceš, zaškrtni **Update the key to match the name**; přejmenují se i složky a změní se URL.
-- **Přesun:** vyber jiného rodiče. Přesune se i obsah včetně potomků.
-- **Mazání:** jde jen u položek bez potomků.
-- **Obrázky:** PNG, JPEG, WebP nebo GIF do 8 MB. Uloží se jako WebP s delší stranou nejvýš 1600 px.
+- **New entry:** the **New …** button, or another level in the Level field. The key is created from the name.
+- **Editing:** click an entry in the tree. The key always follows the name, so folders, texts, and images are renamed with it, and the URL and all wiki links change.
+- **Moving:** choose a different parent. Content moves with the entry, including descendants.
+- **Order:** **Move up** and **Move down** on an open entry. Tree order follows the order in JSON and is not shown on the wiki page.
+- **Deleting:** only entries without descendants can be deleted.
+- **Images:** PNG, JPEG, WebP, or GIF up to 8 MB. They are stored as WebP with the longer side at most 1600 px.
 
-Když ukládání selže, změny souborů se vrátí zpět. JSON a texty můžeš upravovat i ručně.
+If saving fails, file changes are rolled back. JSON and texts can also be edited by hand.
 
-## Licence
+## License
 
-Ikona planety je z [Tabler Icons](https://tabler.io/icons) (MIT).
+The planet icon is from [Tabler Icons](https://tabler.io/icons) (MIT).

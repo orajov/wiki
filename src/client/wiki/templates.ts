@@ -1,6 +1,9 @@
-import { SECTION_LIST, type SectionConfig, type SectionId } from "../../shared/sections.ts";
+import type { EntryIndex } from "../../shared/entry-index.ts";
+import { placeholderArticle } from "../../shared/placeholder.ts";
+import { LORE_SECTIONS, WORLD_SECTIONS, type SectionConfig, type SectionId } from "../../shared/sections.ts";
 import type { TreeEntry } from "../../shared/tree.ts";
 import type { EntryDetail, TreeNode } from "../../shared/types.ts";
+import { linkInfoboxValue, parseWikiLinks, splitParagraphs, type TextPart } from "../../shared/wiki-text.ts";
 import { homeLinkHtml } from "../lib/home-link.ts";
 import { html, type SafeHtml } from "../lib/html.ts";
 import { treeHtml } from "../lib/tree-view.ts";
@@ -15,6 +18,7 @@ const homeLink = homeLinkHtml("#", "Home menu");
 
 function menuPage(label: string, items: MenuItem[]): SafeHtml {
   return html`
+    <div class="menu-planet-home">${homeLink}</div>
     <div class="game-menu-screen">
       <div class="game-menu-frame">
         ${["tl", "tr", "bl", "br"].map(
@@ -37,29 +41,39 @@ export function homePage(): SafeHtml {
 
 export function explorePage(): SafeHtml {
   return menuPage("Explore", [
-    { label: "Lore", href: "#lore" },
-    ...SECTION_LIST.map((section) => ({ label: section.title, href: `#${section.id}` })),
+    { label: "Lore", href: "#explore/lore" },
+    { label: "World", href: "#explore/world" },
   ]);
 }
 
 export function editPage(): SafeHtml {
+  return menuPage("Edit", [
+    { label: "Lore", href: "#edit/lore" },
+    { label: "World", href: "#edit/world" },
+  ]);
+}
+
+function sectionMenu(label: string, sections: readonly SectionConfig[], hrefFor: (section: SectionConfig) => string): SafeHtml {
   return menuPage(
-    "Edit",
-    SECTION_LIST.map((section) => ({ label: section.title, href: section.adminPath })),
+    label,
+    sections.map((section) => ({ label: section.title, href: hrefFor(section) })),
   );
 }
 
-export function lorePage(): SafeHtml {
-  return html`
-    <div class="menu-planet-home">${homeLink}</div>
-    <main class="page-wrap lore-placeholder">
-      <section class="article">
-        <h1>Lore</h1>
-        <div class="divider"></div>
-        <p class="intro">Lore is not ready yet.</p>
-      </section>
-    </main>
-  `;
+export function exploreWorldPage(): SafeHtml {
+  return sectionMenu("World", WORLD_SECTIONS, (section) => `#${section.id}`);
+}
+
+export function editWorldPage(): SafeHtml {
+  return sectionMenu("World", WORLD_SECTIONS, (section) => section.adminPath);
+}
+
+export function exploreLorePage(): SafeHtml {
+  return sectionMenu("Lore", LORE_SECTIONS, (section) => `#${section.id}`);
+}
+
+export function editLorePage(): SafeHtml {
+  return sectionMenu("Lore", LORE_SECTIONS, (section) => section.adminPath);
 }
 
 export function messagePage(message: string): SafeHtml {
@@ -73,7 +87,7 @@ function sectionLayout(section: SectionConfig, tree: TreeNode[], content: SafeHt
       <aside class="wiki-tree-panel">
         <div class="wiki-tree-head">
           ${homeLink}
-          <h2 class="wiki-tree-title">${section.title}</h2>
+          <h2 class="wiki-tree-title">${section.heading}</h2>
         </div>
         <div class="tree">${treeHtml(tree, section, (key) => entryHref(section.id, key))}</div>
       </aside>
@@ -86,7 +100,7 @@ export function emptySectionPage(section: SectionConfig, tree: TreeNode[]): Safe
   return sectionLayout(
     section,
     tree,
-    html`<main class="being-menu-only"><p class="intro">Select a ${section.id}.</p></main>`,
+    html`<main class="being-menu-only"><p class="intro">${section.selectPrompt}</p></main>`,
   );
 }
 
@@ -95,6 +109,24 @@ function infoRow(label: string, value: string | SafeHtml): SafeHtml {
     <dt>${label}</dt>
     <dd>${value}</dd>
   </div>`;
+}
+
+function linkedText(parts: TextPart[]): SafeHtml {
+  return html`${parts.map((part) =>
+    part.target
+      ? html`<a href="${entryHref(part.target.section, part.target.key)}">${part.text}</a>`
+      : part.text,
+  )}`;
+}
+
+function articleHtml(article: string, index: EntryIndex): SafeHtml {
+  const paragraphs = splitParagraphs(article);
+  return html`${paragraphs.map((paragraph) => {
+    const lines = paragraph.split("\n");
+    return html`<p class="intro">${lines.map(
+      (line, lineIndex) => html`${lineIndex > 0 && html`<br />`}${linkedText(parseWikiLinks(line, index))}`,
+    )}</p>`;
+  })}`;
 }
 
 /** Rows that follow from the position in the tree, before the custom info rows. */
@@ -124,21 +156,49 @@ const treeRows: Record<SectionId, (entry: TreeEntry) => SafeHtml[]> = {
     }
     return rows;
   },
+  knowledge: parentAndChildren("knowledge", "School", "Arts"),
+  story: parentAndChildren("story", "Saga", "Stories"),
+  history: ({ node, ancestors }) => {
+    const link = (target: TreeNode, className = ""): SafeHtml =>
+      html`<a class="${className}" href="${entryHref("history", target.key)}">${target.name}</a>`;
+    const age = ancestors[0] ?? node;
+    const rows = [infoRow("Age", link(age))];
+    if (ancestors.length === 0 && node.children.length > 0) {
+      const events = node.children.map((event) => link(event, "subrace-stack-link"));
+      rows.push(infoRow("Events", html`<div class="subrace-stack">${events}</div>`));
+    }
+    return rows;
+  },
+  character: parentAndChildren("character", "Faction", "Characters"),
 };
 
-/** Locations list what they contain; beings list the other members of their group. */
-function footerFor(section: SectionConfig, { node, ancestors, siblings }: TreeEntry): { title: string; items: TreeNode[] } {
-  if (section.id === "location") {
-    return { title: section.levels[ancestors.length]?.childrenLabel ?? "", items: node.children };
-  }
-  const parent = ancestors.at(-1);
-  return parent ? { title: parent.name, items: siblings } : { title: node.name, items: node.children };
+function parentAndChildren(
+  section: SectionId,
+  parentLabel: string,
+  childrenLabel: string,
+): (entry: TreeEntry) => SafeHtml[] {
+  return ({ node, ancestors }) => {
+    const link = (target: TreeNode, className = ""): SafeHtml =>
+      html`<a class="${className}" href="${entryHref(section, target.key)}">${target.name}</a>`;
+    const parent = ancestors[0] ?? node;
+    const rows = [infoRow(parentLabel, link(parent))];
+    if (ancestors.length === 0 && node.children.length > 0) {
+      const children = node.children.map((child) => link(child, "subrace-stack-link"));
+      rows.push(infoRow(childrenLabel, html`<div class="subrace-stack">${children}</div>`));
+    }
+    return rows;
+  };
 }
 
-export function entryPage(section: SectionConfig, tree: TreeNode[], entry: TreeEntry, detail: EntryDetail): SafeHtml {
+export function entryPage(
+  section: SectionConfig,
+  tree: TreeNode[],
+  entry: TreeEntry,
+  detail: EntryDetail,
+  index: EntryIndex,
+): SafeHtml {
   const { name, key, article, image, info } = detail;
-  const footer = footerFor(section, entry);
-  const lines = (article || `${name} is loaded by key: ${key}`).split("\n");
+  const text = article || placeholderArticle(name, key);
 
   return sectionLayout(
     section,
@@ -148,7 +208,7 @@ export function entryPage(section: SectionConfig, tree: TreeNode[], entry: TreeE
         <section class="article">
           <h1>${name}</h1>
           <div class="divider"></div>
-          <p class="intro">${lines.map((line, index) => html`${index > 0 && html`<br />`}${line}`)}</p>
+          ${articleHtml(text, index)}
         </section>
 
         <aside class="infobox" aria-label="${name}: information">
@@ -157,27 +217,13 @@ export function entryPage(section: SectionConfig, tree: TreeNode[], entry: TreeE
             ${image ? html`<img class="infobox-image" src="${image}" alt="${name}" />` : "Image"}
           </div>
           <dl class="infobox-list">
-            ${treeRows[section.id](entry)} ${info.map((row) => infoRow(row.label, row.value))}
+            ${treeRows[section.id](entry)}
+            ${info
+              .filter((row) => row.label.toLowerCase() !== "order")
+              .map((row) => infoRow(row.label, linkedText(linkInfoboxValue(row.value, index))))}
           </dl>
         </aside>
       </main>
-
-      ${
-        footer.items.length > 0 &&
-        html`<footer class="zone-footer">
-          <div class="footer-level">${footer.title}</div>
-          <nav id="footer-nav" aria-label="${footer.title}">
-            ${footer.items.map(
-              (item, index) =>
-                html`${index > 0 && " · "}<a
-                    class="${item.key === key && "active-link"}"
-                    href="${entryHref(section.id, item.key)}"
-                    >${item.name}</a
-                  >`,
-            )}
-          </nav>
-        </footer>`
-      }
     </div>`,
   );
 }

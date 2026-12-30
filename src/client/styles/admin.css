@@ -1,4 +1,6 @@
 .admin-shell {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background: linear-gradient(
     180deg,
@@ -9,7 +11,13 @@
   box-shadow: 0 0 100px rgba(0, 0, 0, 0.45);
 }
 
-.admin-top-title h1 {
+.admin-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-title {
   margin: 0;
   font-family: Palatino, "Palatino Linotype", Georgia, serif;
   color: var(--gold-strong);
@@ -18,18 +26,41 @@
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
 }
 
-.admin-kicker {
-  margin: 0 0 2px;
-  color: var(--gold);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 11px;
+.admin-create-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  justify-content: center;
+}
+
+.create-btn {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid #4a5568;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #2a3342 0%, #1f2735 100%);
+  color: #b8c9dc;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  transition:
+    border-color 120ms ease,
+    color 120ms ease,
+    box-shadow 120ms ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.create-btn:hover {
+  color: #dce8f4;
+  border-color: rgba(90, 168, 233, 0.45);
 }
 
 .admin-layout {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
-  min-height: calc(100vh - 132px);
+  flex: 1;
 }
 
 .admin-tree-panel,
@@ -43,15 +74,6 @@
   overflow: auto;
 }
 
-.admin-tree-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  padding: 14px 18px 12px;
-  border-bottom: 1px solid var(--line-soft);
-}
-
 .admin-form-actions {
   display: flex;
   flex-wrap: wrap;
@@ -59,7 +81,6 @@
   margin-bottom: 18px;
 }
 
-.admin-tree-actions .top-nav-link,
 .admin-form button,
 .admin-form input,
 .admin-form select,
@@ -67,7 +88,6 @@
   font: inherit;
 }
 
-.admin-tree-actions .top-nav-link,
 .admin-form button {
   cursor: pointer;
 }
@@ -122,6 +142,22 @@
   color: var(--text-main);
   font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
   font-size: 16px;
+}
+
+/* Safari ignores most styles of a native select, so the arrow is drawn here. */
+.admin-form select {
+  appearance: none;
+  padding-right: 34px;
+  border-radius: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23cfb67e' stroke-width='1.6'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-size: 12px 8px;
+  background-repeat: no-repeat;
+}
+
+.admin-form select:disabled {
+  color: var(--text-soft);
+  opacity: 1;
 }
 
 .admin-form input:focus,
@@ -218,6 +254,13 @@
 
 .admin-status.is-error { color: #d27a7a; }
 .admin-status.is-ok { color: #9dcea0; }
+
+/* Below this width the title and the buttons no longer fit next to each other. */
+@media (max-width: 1080px) {
+  .wiki-top-inner {
+    grid-template-columns: 1fr;
+  }
+}
 
 @media (max-width: 900px) {
   .admin-layout {

@@ -32,3 +32,11 @@ export function saveEntry(section: SectionId, key: string | null, body: FormData
 export async function deleteEntry(section: SectionId, key: string): Promise<void> {
   await request(`${section}/${encodeURIComponent(key)}`, { method: "DELETE" });
 }
+
+export function moveEntry(section: SectionId, key: string, direction: "up" | "down"): Promise<EntryDetail> {
+  return requestJson(`${section}/${encodeURIComponent(key)}/move`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ direction }),
+  });
+}
