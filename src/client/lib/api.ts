@@ -1,3 +1,4 @@
+import type { SearchEntry } from "../../shared/search.ts";
 import type { SectionId } from "../../shared/sections.ts";
 import type { ApiError, EntryDetail, TreeNode } from "../../shared/types.ts";
 import { contentUrl, wikiStatic } from "./paths.ts";
@@ -22,6 +23,10 @@ export function fetchTree(section: SectionId): Promise<TreeNode[]> {
 
 export function fetchEntry(section: SectionId, key: string): Promise<EntryDetail> {
   return requestJson(`${section}/${encodeURIComponent(key)}`);
+}
+
+export function fetchSearchIndex(): Promise<SearchEntry[]> {
+  return requestJson("search");
 }
 
 /** Creates a new entry when `key` is null, otherwise updates the existing one. */

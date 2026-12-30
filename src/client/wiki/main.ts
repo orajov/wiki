@@ -1,13 +1,15 @@
 import { buildEntryIndex, type EntryIndex } from "../../shared/entry-index.ts";
+import { searchEntries, type SearchEntry } from "../../shared/search.ts";
 import { SECTIONS, SECTION_LIST, type SectionId } from "../../shared/sections.ts";
 import { findEntry } from "../../shared/tree.ts";
 import type { TreeNode } from "../../shared/types.ts";
-import { fetchEntry, fetchTree } from "../lib/api.ts";
+import { fetchEntry, fetchSearchIndex, fetchTree } from "../lib/api.ts";
 import { byId, errorMessage } from "../lib/dom.ts";
 import { setHtml, type SafeHtml } from "../lib/html.ts";
+import { homeLinkHtml } from "../lib/home-link.ts";
 import { applyBackground, wikiStatic } from "../lib/paths.ts";
 import { selectInTree } from "../lib/tree-view.ts";
-import { parseRoute, type Route } from "./router.ts";
+import { parseRoute, searchHref, type Route } from "./router.ts";
 import {
   editLorePage,
   editPage,
@@ -19,6 +21,8 @@ import {
   exploreWorldPage,
   homePage,
   messagePage,
+  searchPage,
+  searchResultsHtml,
 } from "./templates.ts";
 
 interface View {
@@ -27,7 +31,14 @@ interface View {
 }
 
 const root = byId("content", HTMLElement);
+const searchForm = byId("wiki-search", HTMLFormElement);
+const searchField = searchForm.querySelector<HTMLInputElement>(".wiki-search-input");
+if (!searchField) {
+  throw new Error("Search field is missing.");
+}
+const searchInput = searchField;
 const trees = new Map<SectionId, Promise<TreeNode[]>>();
+let searchIndex: Promise<SearchEntry[]> | null = null;
 
 function loadTree(section: SectionId): Promise<TreeNode[]> {
   let tree = trees.get(section);
@@ -38,6 +49,16 @@ function loadTree(section: SectionId): Promise<TreeNode[]> {
     trees.set(section, tree);
   }
   return tree;
+}
+
+function loadSearchIndex(): Promise<SearchEntry[]> {
+  if (!searchIndex) {
+    searchIndex = fetchSearchIndex();
+    searchIndex.catch(() => {
+      searchIndex = null;
+    });
+  }
+  return searchIndex;
 }
 
 async function loadIndex(): Promise<EntryIndex> {
@@ -78,18 +99,44 @@ async function viewFor(route: Route): Promise<View> {
       return { content: exploreLorePage(), selectedKey: null };
     case "edit-lore":
       return { content: wikiStatic ? exploreLorePage() : editLorePage(), selectedKey: null };
+    case "search":
+      return { content: searchPage(route.query, await loadSearchIndex()), selectedKey: null };
     case "entry":
       return entryView(route.section, route.key);
   }
+}
+
+function bindSearch(): void {
+  searchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    window.location.hash = searchHref(searchInput.value);
+  });
+  searchInput.addEventListener("input", () => {
+    if (parseRoute(window.location.hash).page !== "search") {
+      return;
+    }
+    const output = root.querySelector(".wiki-search-output");
+    if (!(output instanceof HTMLElement)) {
+      return;
+    }
+    void loadSearchIndex()
+      .then((catalog) => {
+        setHtml(output, searchResultsHtml(searchEntries(catalog, searchInput.value), searchInput.value));
+      })
+      .catch((error: unknown) => {
+        setHtml(output, messagePage(`Failed to load data. ${errorMessage(error)}`));
+      });
+  });
 }
 
 let latestRender = 0;
 
 async function render(): Promise<void> {
   const current = ++latestRender;
+  const route = parseRoute(window.location.hash);
   let view: View;
   try {
-    view = await viewFor(parseRoute(window.location.hash));
+    view = await viewFor(route);
   } catch (error) {
     console.error(error);
     view = { content: messagePage(`Failed to load data. ${errorMessage(error)}`), selectedKey: null };
@@ -98,9 +145,14 @@ async function render(): Promise<void> {
   if (current === latestRender) {
     setHtml(root, view.content);
     selectInTree(root, view.selectedKey);
+    if (route.page === "search") {
+      searchInput.value = route.query;
+    }
   }
 }
 
+setHtml(byId("home-link", HTMLElement), homeLinkHtml("#", "Home menu"));
+bindSearch();
 applyBackground();
 window.addEventListener("hashchange", () => void render());
 void render();

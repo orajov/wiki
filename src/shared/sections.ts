@@ -25,7 +25,6 @@ export interface SectionConfig {
   levels: readonly LevelConfig[];
   /** Levels with their own "New …" button in the admin. */
   createButtons: readonly string[];
-  hasInfo: boolean;
   /** Show the first root entry when the URL has no key, or an unknown one. */
   opensFirstEntry: boolean;
 }
@@ -49,7 +48,6 @@ export const SECTIONS: Record<SectionId, SectionConfig> = {
       { id: "subrace", childField: null },
     ],
     createButtons: ["category", "race"],
-    hasInfo: true,
     opensFirstEntry: false,
   }),
   location: section({
@@ -66,7 +64,6 @@ export const SECTIONS: Record<SectionId, SectionConfig> = {
       { id: "zone", childField: null },
     ],
     createButtons: ["continent", "region", "zone"],
-    hasInfo: false,
     opensFirstEntry: true,
   }),
   knowledge: section({
@@ -81,7 +78,6 @@ export const SECTIONS: Record<SectionId, SectionConfig> = {
       { id: "art", childField: null },
     ],
     createButtons: ["school", "art"],
-    hasInfo: true,
     opensFirstEntry: false,
   }),
   story: section({
@@ -96,7 +92,6 @@ export const SECTIONS: Record<SectionId, SectionConfig> = {
       { id: "story", childField: null },
     ],
     createButtons: ["saga", "story"],
-    hasInfo: true,
     opensFirstEntry: false,
   }),
   history: section({
@@ -111,7 +106,6 @@ export const SECTIONS: Record<SectionId, SectionConfig> = {
       { id: "event", childField: null },
     ],
     createButtons: ["age", "event"],
-    hasInfo: true,
     opensFirstEntry: false,
   }),
   character: section({
@@ -127,7 +121,6 @@ export const SECTIONS: Record<SectionId, SectionConfig> = {
       { id: "character", childField: null },
     ],
     createButtons: ["faction", "character"],
-    hasInfo: true,
     opensFirstEntry: false,
   }),
 };

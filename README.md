@@ -53,6 +53,7 @@ src/
 │   ├── tree.ts             # tree lookup
 │   ├── slug.ts             # key creation and validation
 │   ├── entry-index.ts      # lookup of entries across sections
+│   ├── search.ts           # search across names, keys, and articles
 │   ├── wiki-text.ts        # article paragraphs and wiki links
 │   └── types.ts
 ├── server/
@@ -93,6 +94,8 @@ For a new section:
 | --- | --- |
 | `/` | Main menu: Explore / Edit. The public Pages site shows only Explore. |
 | `/#explore` | Explore menu: Lore / World |
+| `/#search` | Search across names, keys, and articles |
+| `/#search/gamaj` | Search results for `gamaj` |
 | `/#edit` | Edit menu: Lore / World |
 | `/#explore/world` | World menu: Beings / Locations / Knowledge |
 | `/#edit/world` | Links to the World admin |
@@ -107,6 +110,10 @@ For a new section:
 | `/#character` | Characters tree |
 | `/admin#high-elf` | Editing a being |
 | `/admin/locations#gamaj` | Editing a location |
+
+Every wiki page has a search field in the top-right header. In the admin, **View on wiki** sits opposite the entry title.
+
+Submenus show `...` above the buttons. That link goes one step back: Lore or World to Explore, Explore to the main menu.
 
 An unknown location key opens the first world. An unknown key in another section shows, for example, `Unknown being.`
 
@@ -123,15 +130,7 @@ saga[] → story[]
 faction[] → character[]
 ```
 
-Each node has a `name` (display name) and a `key` (identifier in URLs and paths). The key is formed from the name (`Goldkeeper's Keep` → `goldkeepers-keep`) and must be unique within the section. Beings and some other sections can also have `info`, the infobox rows. A value that matches an entry name or key becomes a wiki link, including names inside a longer value:
-
-```json
-{
-  "name": "Human",
-  "key": "human",
-  "info": [{ "label": "Homeland", "value": "Gamaj" }]
-}
-```
+Each node has a `name` (display name) and a `key` (identifier in URLs and paths). The key is formed from the name (`Goldkeeper's Keep` → `goldkeepers-keep`) and must be unique within the section.
 
 Content folders mirror the tree, and the file is named after the key:
 
@@ -143,10 +142,13 @@ text/lore/character/rangers/aragorn/aragorn.txt
 img/world/being/civilized/elf/high-elf/high-elf.png
 ```
 
-An article is plain text; HTML and Markdown are not rendered. A blank line starts a new paragraph. A link to another entry is written as `[[Gamaj]]` or `[[high-elf]]`. The same `[[…]]` syntax works in infobox values. Without an article the page shows placeholder text; without an image it shows the word `Image`.
+An article is plain text; HTML and Markdown are not rendered. A blank line starts a new paragraph. A link to another entry is written as `[[Gamaj]]` or `[[high-elf]]`. Without an article the page shows placeholder text; without an image the infobox shows the word `Image`. The infobox also shows rows that follow from the tree, such as Located, Type, or Age.
+
+Search looks through entry names, keys, and article text across the whole wiki. The field is in the header of every wiki page.
 
 ## Admin
 
+- **View on wiki:** next to the entry title, opens the current entry on the wiki.
 - **New entry:** the **New …** button, or another level in the Level field. The key is created from the name.
 - **Editing:** click an entry in the tree. The key always follows the name, so folders, texts, and images are renamed with it, and the URL and all wiki links change.
 - **Moving:** choose a different parent. Content moves with the entry, including descendants.

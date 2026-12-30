@@ -1,6 +1,7 @@
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import type { SearchEntry } from "../shared/search.ts";
 import { SECTION_LIST, isSectionId } from "../shared/sections.ts";
 import type { ApiError, InfoRow } from "../shared/types.ts";
 import { AppError } from "./errors.ts";
@@ -98,6 +99,19 @@ export function createApp({ root, renderPage, assetsRoot }: AppOptions): Hono {
       },
     }),
   );
+  app.get("/api/search", async (c) => {
+    const entries: SearchEntry[] = [];
+    for (const section of SECTION_LIST) {
+      const store = stores.get(section.id);
+      if (!store) {
+        continue;
+      }
+      for (const document of await store.documents()) {
+        entries.push({ section: section.id, ...document });
+      }
+    }
+    return c.json(entries);
+  });
   app.get("/api/:section", async (c) => c.json(await storeFor(c.req.param("section")).tree()));
   app.post("/api/:section", async (c) => c.json(await storeFor(c.req.param("section")).create(await readInput(c)), 201));
   app.get("/api/:section/:key", async (c) => c.json(await storeFor(c.req.param("section")).detail(c.req.param("key"))));

@@ -9,6 +9,21 @@
     <script type="module" src="/wiki/main.ts"></script>
   </head>
   <body>
-    <div id="content"></div>
+    <div class="wiki-shell">
+      <header class="wiki-site-header">
+        <span id="home-link"></span>
+        <form id="wiki-search" class="wiki-search wiki-search--header" action="#search">
+          <input
+            class="wiki-search-input"
+            type="search"
+            name="q"
+            placeholder="Search"
+            aria-label="Search names, keys, and articles"
+            autocomplete="off"
+          />
+        </form>
+      </header>
+      <div id="content"></div>
+    </div>
   </body>
 </html>

@@ -25,4 +25,6 @@ test("exportPages writes trees, entry details, images and the background", async
   assert.ok(wiki.exists("pages/img/world/location/luxona/luxona.png"));
   assert.ok(wiki.exists("pages/background"));
   assert.ok(wiki.exists("pages/api/being/high-elf.json"));
+  const search = JSON.parse(await wiki.read("pages/api/search.json")) as { key: string; article: string }[];
+  assert.ok(search.some((entry) => entry.key === "luxona" && entry.article === "The world."));
 });

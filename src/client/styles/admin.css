@@ -17,6 +17,29 @@
   gap: 16px;
 }
 
+.admin-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-wiki-link {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid #5c4a32;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #2c3544 0%, #1c2330 55%, #171d28 100%);
+  color: var(--gold-strong);
+  text-decoration: none;
+  font-family: Palatino, "Palatino Linotype", Georgia, serif;
+  letter-spacing: 0.04em;
+}
+
+.admin-wiki-link:hover {
+  border-color: var(--gold);
+}
+
 .admin-title {
   margin: 0;
   font-family: Palatino, "Palatino Linotype", Georgia, serif;

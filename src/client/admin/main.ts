@@ -8,7 +8,6 @@ import { homeLinkHtml } from "../lib/home-link.ts";
 import { html, setHtml } from "../lib/html.ts";
 import { applyBackground } from "../lib/paths.ts";
 import { selectInTree, treeHtml } from "../lib/tree-view.ts";
-import { addInfoRow, readInfoRows, showInfoRows } from "./info-rows.ts";
 import { ParentFields } from "./parent-fields.ts";
 
 const currentPath = window.location.pathname.replace(/\/$/, "");
@@ -21,8 +20,6 @@ const statusEl = byId("form-status", HTMLElement);
 const levelEl = byId("level", HTMLSelectElement);
 const nameEl = byId("name", HTMLInputElement);
 const keyEl = byId("key", HTMLInputElement);
-const infoEl = byId("info", HTMLFieldSetElement);
-const infoRowsEl = byId("info-rows", HTMLElement);
 const articleEl = byId("article", HTMLTextAreaElement);
 const imageEl = byId("image", HTMLInputElement);
 const previewEl = byId("image-preview", HTMLElement);
@@ -37,6 +34,38 @@ let tree: TreeNode[] = [];
 let editedKey: string | null = null;
 let savedImage: string | null = null;
 let latestOpen = 0;
+let savedDraft = "";
+
+function draftSnapshot(): string {
+  return JSON.stringify({
+    level: levelEl.value,
+    parentKey: parentFields.parentKey,
+    name: nameEl.value,
+    article: articleEl.value,
+    removeImage: removeImageEl.checked,
+    file: imageEl.files?.[0]?.name ?? "",
+  });
+}
+
+function rememberDraft(): void {
+  savedDraft = draftSnapshot();
+}
+
+function isDirty(): boolean {
+  return draftSnapshot() !== savedDraft;
+}
+
+function confirmLeave(): boolean {
+  return !isDirty() || window.confirm("Leave without saving?");
+}
+
+function wikiHref(): string {
+  return editedKey ? `/#${section.id}/${editedKey}` : `/#${section.id}`;
+}
+
+function syncWikiLink(): void {
+  byId("view-on-wiki", HTMLAnchorElement).href = wikiHref();
+}
 
 function setStatus(message: string, type: "ok" | "error" = "ok"): void {
   statusEl.hidden = message === "";
@@ -58,10 +87,6 @@ function syncKey(): void {
 
 function showPreview(url: string | null): void {
   setHtml(previewEl, url ? html`<img src="${url}" alt="Image preview" />` : html`No image`);
-}
-
-function visibleInfo(rows: { label: string; value: string }[]): { label: string; value: string }[] {
-  return rows.filter((row) => row.label.toLowerCase() !== "order");
 }
 
 function syncMoveButtons(key: string | null): void {
@@ -86,9 +111,10 @@ function resetForm(key: string | null, level: string): void {
   deleteBtn.hidden = key === null;
   savedImage = null;
   showPreview(null);
-  showInfoRows(infoRowsEl, []);
   syncMoveButtons(key);
   setStatus("");
+  syncWikiLink();
+  rememberDraft();
 }
 
 function startNew(level: string): void {
@@ -100,6 +126,7 @@ function startNew(level: string): void {
   formTitle.textContent = `New ${level}`;
   selectInTree(treeEl, null);
   window.history.replaceState(null, "", window.location.pathname);
+  rememberDraft();
 }
 
 async function openEntry(key: string): Promise<void> {
@@ -114,12 +141,13 @@ async function openEntry(key: string): Promise<void> {
   nameEl.value = detail.name;
   syncKey();
   articleEl.value = detail.article;
-  showInfoRows(infoRowsEl, visibleInfo(detail.info));
   syncMoveButtons(detail.key);
   savedImage = detail.image;
   showPreview(savedImage);
   formTitle.textContent = detail.name;
   selectInTree(treeEl, key);
+  syncWikiLink();
+  rememberDraft();
 }
 
 async function reloadTree(): Promise<void> {
@@ -140,7 +168,7 @@ async function save(): Promise<void> {
   body.set("parentKey", parentFields.parentKey);
   body.set("name", nameEl.value);
   body.set("article", articleEl.value);
-  body.set("info", JSON.stringify(visibleInfo(readInfoRows(infoRowsEl))));
+  body.set("info", "[]");
   body.set("removeImage", removeImageEl.checked ? "1" : "0");
   const file = imageEl.files?.[0];
   if (file) {
@@ -193,6 +221,7 @@ function renderShell(): void {
   document.title = title;
   byId("admin-title", HTMLElement).textContent = title;
   setHtml(byId("home-link", HTMLElement), homeLinkHtml("/", "Back to wiki"));
+  syncWikiLink();
   setHtml(
     byId("create-buttons", HTMLElement),
     html`${section.createButtons.map(
@@ -200,7 +229,6 @@ function renderShell(): void {
     )}`,
   );
   setHtml(levelEl, html`${section.levels.map((level) => html`<option>${level.id}</option>`)}`);
-  infoEl.hidden = !section.hasInfo;
 }
 
 function bindEvents(): void {
@@ -212,7 +240,6 @@ function bindEvents(): void {
     formTitle.textContent = `New ${levelEl.value}`;
   });
   nameEl.addEventListener("input", syncKey);
-  byId("add-info", HTMLButtonElement).addEventListener("click", () => addInfoRow(infoRowsEl));
   imageEl.addEventListener("change", () => {
     const file = imageEl.files?.[0];
     showPreview(file ? URL.createObjectURL(file) : savedImage);
@@ -225,6 +252,16 @@ function bindEvents(): void {
   moveUpBtn.addEventListener("click", () => void runLocked(() => move("up")));
   moveDownBtn.addEventListener("click", () => void runLocked(() => move("down")));
   window.addEventListener("hashchange", () => void openFromHash().catch(reportError));
+  byId("view-on-wiki", HTMLAnchorElement).addEventListener("click", (event) => {
+    if (!confirmLeave()) {
+      event.preventDefault();
+    }
+  });
+  byId("home-link", HTMLElement).querySelector("a")?.addEventListener("click", (event) => {
+    if (!confirmLeave()) {
+      event.preventDefault();
+    }
+  });
 }
 
 async function init(): Promise<void> {

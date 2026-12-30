@@ -112,6 +112,10 @@
       {
         "name": "Harpy",
         "key": "harpy"
+      },
+      {
+        "name": "Centaur",
+        "key": "centaur"
       }
     ]
   },

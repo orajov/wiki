@@ -1,6 +1,7 @@
 import { cp, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import type { SearchEntry } from "../shared/search.ts";
 import { SECTION_LIST } from "../shared/sections.ts";
 import type { TreeNode } from "../shared/types.ts";
 import { TreeStore } from "./tree-store.ts";
@@ -23,10 +24,14 @@ export async function exportPages(root: string, outDir: string, clientDir = path
   await writeFile(path.join(outDir, ".nojekyll"), "");
 
   let background: string | null = null;
+  const search: SearchEntry[] = [];
   for (const section of SECTION_LIST) {
     const store = new TreeStore(root, section);
     const tree = await store.tree();
     await writeJson(path.join(outDir, "api", `${section.id}.json`), tree);
+    for (const document of await store.documents()) {
+      search.push({ section: section.id, ...document });
+    }
     for (const key of entryKeys(tree)) {
       const detail = await store.detail(key);
       await writeJson(path.join(outDir, "api", section.id, `${key}.json`), detail);
@@ -35,6 +40,7 @@ export async function exportPages(root: string, outDir: string, clientDir = path
       }
     }
   }
+  await writeJson(path.join(outDir, "api", "search.json"), search);
 
   if (background) {
     await cp(path.join(root, background.slice(1)), path.join(outDir, "background"));

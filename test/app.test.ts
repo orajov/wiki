@@ -28,6 +28,9 @@ test("pages and API answer on their URLs", async (t) => {
   assert.equal(await (await send("/admin/history")).text(), "page:admin");
   assert.equal(await (await send("/admin/characters")).text(), "page:admin");
   assert.equal((await send("/api/being")).status, 200);
+  const search = (await (await send("/api/search")).json()) as { key: string; article: string }[];
+  assert.ok(search.some((entry) => entry.key === "luxona"));
+  assert.ok(search.some((entry) => entry.key === "high-elf"));
   assert.equal((await send("/api/knowledge")).status, 200);
   assert.equal((await send("/api/story")).status, 200);
   assert.equal((await send("/api/history")).status, 200);
@@ -43,13 +46,11 @@ test("a form with an image creates an entry", async (t) => {
   body.set("parentKey", "civilized");
   body.set("name", "Orc");
   body.set("article", "Strong.");
-  body.set("info", JSON.stringify([{ label: "Homeland", value: "Gamaj" }, { label: "", value: "" }]));
   body.set("image", new File([new Uint8Array(await pngImage())], "orc.png", { type: "image/png" }));
 
   const created = await send("/api/being", { method: "POST", body, headers: { origin: BASE } });
   assert.equal(created.status, 201);
-  const detail = (await created.json()) as { image: string; info: unknown };
-  assert.deepEqual(detail.info, [{ label: "Homeland", value: "Gamaj" }]);
+  const detail = (await created.json()) as { image: string };
 
   const image = await send(detail.image);
   assert.equal(image.status, 200);

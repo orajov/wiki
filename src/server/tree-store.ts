@@ -63,6 +63,20 @@ export class TreeStore {
     };
   }
 
+  /** Names, keys, and articles used by search. */
+  async documents(): Promise<{ key: string; name: string; article: string }[]> {
+    const documents: { key: string; name: string; article: string }[] = [];
+    const walk = async (nodes: TreeNode[], ancestors: string[]): Promise<void> => {
+      for (const node of nodes) {
+        const keys = [...ancestors, node.key];
+        documents.push({ key: node.key, name: node.name, article: await this.#readArticle(keys) });
+        await walk(node.children, keys);
+      }
+    };
+    await walk(await this.tree(), []);
+    return documents;
+  }
+
   create(input: EntryInput): Promise<EntryDetail> {
     return this.#exclusive(() => this.#save(null, input));
   }
@@ -130,9 +144,7 @@ export class TreeStore {
     const node: TreeNode = existing?.node ?? { key, name: input.name, info: [], children: [] };
     node.key = key;
     node.name = input.name;
-    if (this.#section.hasInfo) {
-      node.info = input.info;
-    }
+    node.info = [];
     const target = parent ? parent.node.children : file.tree;
     if (existing?.siblings !== target) {
       existing?.siblings.splice(existing.siblings.indexOf(node), 1);
