@@ -24,7 +24,7 @@ body {
   color: var(--text-main);
   min-height: 100vh;
   background-color: #0a0c10;
-  background-image: url("/background");
+  background-image: var(--page-background, none);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

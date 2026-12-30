@@ -82,10 +82,6 @@
     "key": "tribal",
     "race": [
       {
-        "name": "Cyclops",
-        "key": "cyclops"
-      },
-      {
         "name": "Taur",
         "key": "taur"
       },
@@ -108,6 +104,14 @@
       {
         "name": "Ogre",
         "key": "ogre"
+      },
+      {
+        "name": "Cyclops",
+        "key": "cyclops"
+      },
+      {
+        "name": "Harpy",
+        "key": "harpy"
       }
     ]
   },

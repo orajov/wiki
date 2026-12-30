@@ -6,6 +6,7 @@ import type { EntryDetail, TreeNode } from "../../shared/types.ts";
 import { linkInfoboxValue, parseWikiLinks, splitParagraphs, type TextPart } from "../../shared/wiki-text.ts";
 import { homeLinkHtml } from "../lib/home-link.ts";
 import { html, type SafeHtml } from "../lib/html.ts";
+import { contentUrl, wikiStatic } from "../lib/paths.ts";
 import { treeHtml } from "../lib/tree-view.ts";
 import { entryHref } from "./router.ts";
 
@@ -33,10 +34,11 @@ function menuPage(label: string, items: MenuItem[]): SafeHtml {
 }
 
 export function homePage(): SafeHtml {
-  return menuPage("Main menu", [
-    { label: "Explore", href: "#explore" },
-    { label: "Edit", href: "#edit" },
-  ]);
+  const items = [{ label: "Explore", href: "#explore" }];
+  if (!wikiStatic) {
+    items.push({ label: "Edit", href: "#edit" });
+  }
+  return menuPage("Main menu", items);
 }
 
 export function explorePage(): SafeHtml {
@@ -214,7 +216,7 @@ export function entryPage(
         <aside class="infobox" aria-label="${name}: information">
           <div class="infobox-title">${name}</div>
           <div class="infobox-image-placeholder">
-            ${image ? html`<img class="infobox-image" src="${image}" alt="${name}" />` : "Image"}
+            ${image ? html`<img class="infobox-image" src="${contentUrl(image)}" alt="${name}" />` : "Image"}
           </div>
           <dl class="infobox-list">
             ${treeRows[section.id](entry)}

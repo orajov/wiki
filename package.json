@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node src/server/main.ts --dev",
     "build": "vite build",
+    "build:pages": "VITE_WIKI_STATIC=1 WIKI_BASE=/wiki/ vite build && node src/server/export-pages.ts",
     "start": "node src/server/main.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.client.json",
     "test": "node --test \"test/**/*.test.ts\"",

@@ -1,5 +1,7 @@
 # TODO
 
+The public Explore wiki is on [GitHub Pages](https://orajov.github.io/wiki/). Edit stays local.
+
 ## Next
 
 - [ ] Add search across names, keys, and articles.

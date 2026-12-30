@@ -1,8 +1,10 @@
 import type { SectionId } from "../../shared/sections.ts";
 import type { ApiError, EntryDetail, TreeNode } from "../../shared/types.ts";
+import { contentUrl, wikiStatic } from "./paths.ts";
 
 async function request(path: string, init?: RequestInit): Promise<Response> {
-  const response = await fetch(`/api/${path}`, init);
+  const file = wikiStatic ? `${path}.json` : path;
+  const response = await fetch(contentUrl(`/api/${file}`), init);
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as ApiError | null;
     throw new Error(body?.error ?? `Request failed (${response.status}).`);

@@ -5,6 +5,7 @@ import type { TreeNode } from "../../shared/types.ts";
 import { fetchEntry, fetchTree } from "../lib/api.ts";
 import { byId, errorMessage } from "../lib/dom.ts";
 import { setHtml, type SafeHtml } from "../lib/html.ts";
+import { applyBackground, wikiStatic } from "../lib/paths.ts";
 import { selectInTree } from "../lib/tree-view.ts";
 import { parseRoute, type Route } from "./router.ts";
 import {
@@ -68,15 +69,15 @@ async function viewFor(route: Route): Promise<View> {
     case "explore":
       return { content: explorePage(), selectedKey: null };
     case "edit":
-      return { content: editPage(), selectedKey: null };
+      return { content: wikiStatic ? homePage() : editPage(), selectedKey: null };
     case "explore-world":
       return { content: exploreWorldPage(), selectedKey: null };
     case "edit-world":
-      return { content: editWorldPage(), selectedKey: null };
+      return { content: wikiStatic ? exploreWorldPage() : editWorldPage(), selectedKey: null };
     case "explore-lore":
       return { content: exploreLorePage(), selectedKey: null };
     case "edit-lore":
-      return { content: editLorePage(), selectedKey: null };
+      return { content: wikiStatic ? exploreLorePage() : editLorePage(), selectedKey: null };
     case "entry":
       return entryView(route.section, route.key);
   }
@@ -100,5 +101,6 @@ async function render(): Promise<void> {
   }
 }
 
+applyBackground();
 window.addEventListener("hashchange", () => void render());
 void render();

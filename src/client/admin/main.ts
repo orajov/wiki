@@ -6,6 +6,7 @@ import { deleteEntry, fetchEntry, fetchTree, moveEntry, saveEntry } from "../lib
 import { byId, errorMessage } from "../lib/dom.ts";
 import { homeLinkHtml } from "../lib/home-link.ts";
 import { html, setHtml } from "../lib/html.ts";
+import { applyBackground } from "../lib/paths.ts";
 import { selectInTree, treeHtml } from "../lib/tree-view.ts";
 import { addInfoRow, readInfoRows, showInfoRows } from "./info-rows.ts";
 import { ParentFields } from "./parent-fields.ts";
@@ -243,4 +244,5 @@ async function init(): Promise<void> {
   }
 }
 
+applyBackground();
 void init();

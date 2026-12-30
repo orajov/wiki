@@ -34,12 +34,15 @@ Set a different port with `PORT`, for example `PORT=3000 npm run dev`.
 | --- | --- |
 | `npm run dev` | Development server; client code changes show up immediately |
 | `npm run build` | Builds the client into `dist/` |
+| `npm run build:pages` | Builds the static Explore site into `pages/` |
 | `npm start` | Starts the built version (run `npm run build` first) |
 | `npm test` | Tests |
 | `npm run typecheck` | Type checking |
 | `npm run check` | Type checking, tests, and build together |
 
 The server listens only on `127.0.0.1` and rejects changes sent by other websites.
+
+The public Explore wiki is on GitHub Pages: [https://orajov.github.io/wiki/](https://orajov.github.io/wiki/). It is a read-only copy of the repository. After a push to `main`, GitHub Actions builds it with `npm run build:pages` and publishes it. Edit and the admin stay local.
 
 ## Project structure
 
@@ -65,6 +68,7 @@ src/
     ├── lib/                # API client, HTML templates, tree
     └── styles/
 test/                       # server and shared-code tests
+.github/workflows/pages.yml # publishes Explore after a push to main
 data/world/                 # location.json, being.json, knowledge.json
 data/lore/                  # story.json, history.json, characters.json
 text/world/                 # World articles
@@ -87,7 +91,7 @@ For a new section:
 
 | URL | What is shown |
 | --- | --- |
-| `/` | Main menu: Explore / Edit |
+| `/` | Main menu: Explore / Edit. The public Pages site shows only Explore. |
 | `/#explore` | Explore menu: Lore / World |
 | `/#edit` | Edit menu: Lore / World |
 | `/#explore/world` | World menu: Beings / Locations / Knowledge |
